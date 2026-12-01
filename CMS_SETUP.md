@@ -21,6 +21,10 @@ Masuk menggunakan nilai `ADMIN_PIN` pada Script Properties. PIN lokal `1122` han
 
 Perubahan admin langsung diperbarui pada tab layar TV di browser yang sama. Layar pada perangkat lain menyinkronkan data dari Apps Script setiap 15 detik.
 
+## Lokasi jadwal shalat
+
+Halaman meminta izin lokasi browser dan menghitung jadwal berdasarkan koordinat perangkat secara lokal. Jika izin ditolak atau lokasi tidak tersedia, jadwal memakai koordinat default Banda Aceh. Vercel menggunakan HTTPS agar geolocation browser dapat berfungsi; koordinat tidak dikirim ke Apps Script.
+
 ## Deploy tampilan web ke Vercel
 
 1. Import folder proyek ini ke Vercel atau hubungkan repositorinya.
