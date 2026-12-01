@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Display Digital Masjid Fathun Qarib - UIN Ar-Raniry Banda Aceh</title>
+  <link rel="icon" type="image/jpeg" href="images.jpg" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            arraniry: {
+              950: '#02241b',
+              900: '#04392b',
+              800: '#064e3b',
+              700: '#047857',
+              600: '#059669',
+              gold: '#e5b842',
+              goldLight: '#f6d87c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Tema Islami modern dengan aksen geometris yang halus */
+    .bg-masjid-theme {
+      background-color: #022a20;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(5, 150, 105, 0.2), transparent 34%),
+        radial-gradient(circle at 90% 100%, rgba(229, 184, 66, 0.07), transparent 30%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 28px);
+    }
+
+    .panel-card {
+      background: linear-gradient(145deg, rgba(4, 57, 43, 0.94), rgba(2, 42, 32, 0.96));
+      border: 1px solid rgba(229, 184, 66, 0.16);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .panel-subcard {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #tv-display-view .panel-card {
+      border-radius: 18px;
+    }
+
+    #tv-display-view .panel-subcard {
+      border-radius: 12px;
+    }
+
+    /* Animasi Running Text Mulus */
+    @keyframes marqueeSmooth {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .animate-marquee {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marqueeSmooth 40s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+
+    /* Sorotan Kartu Waktu Shalat Aktif / Berikutnya */
+    .prayer-active {
+      background: linear-gradient(135deg, #f6d87c, #e5b842);
+      color: #02241b;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 18px rgba(229, 184, 66, 0.2);
+    }
+
+    /* Transisi Halus Slide */
+    .slide-fade {
+      transition: opacity 0.8s ease-in-out;
+    }
+
+    /* Dashboard admin */
+    #admin-dashboard-view {
+      background: #f4f7f6;
+    }
+    #admin-dashboard-view > aside {
+      background-color: #04392b;
+      background-image:
+        linear-gradient(180deg, rgba(4, 78, 59, 0.98), rgba(2, 36, 27, 0.99)),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 24px);
+      color: #fff;
+    }
+    #admin-dashboard-view > aside > div {
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    #admin-dashboard-view > aside h2 {
+      color: #fff;
+    }
+    #admin-dashboard-view > aside p {
+      color: #f6d87c;
+    }
+    #admin-dashboard-view .admin-nav-btn:not(.active) {
+      color: #d1fae5;
+    }
+    #admin-dashboard-view .admin-nav-btn:not(.active):hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    #admin-dashboard-view > aside button[onclick="openTVDisplay()"],
+    #admin-dashboard-view > aside button[onclick="exitAdminMode()"] {
+      color: #fff;
+    }
+    #admin-dashboard-view > main {
+      background:
+        radial-gradient(ellipse at top right, rgba(5, 150, 105, 0.06), transparent 38%),
+        #f4f7f6;
+    }
+    #admin-dashboard-view [class*="rounded-2xl"],
+    #admin-dashboard-view [class*="rounded-3xl"] {
+      border-radius: 16px;
+    }
+    #admin-dashboard-view [class*="shadow"] {
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
+    }
+    .admin-nav-btn {
+      border: 1px solid transparent;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .admin-nav-btn:not(.active):hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      transform: translateX(2px);
+    }
+    .admin-nav-btn.active {
+      box-shadow: 0 8px 18px rgba(229, 184, 66, 0.2);
+    }
+    .admin-stat-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .admin-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1) !important;
+    }
+    #admin-dashboard-view button:focus-visible,
+    #admin-dashboard-view a:focus-visible {
+      outline: 3px solid rgba(229, 184, 66, 0.65);
+      outline-offset: 2px;
+    }
+    #admin-dashboard-view input:focus,
+    #admin-dashboard-view select:focus,
+    #admin-dashboard-view textarea:focus {
+      border-color: #059669;
+      outline: 2px solid rgba(5, 150, 105, 0.14);
+    }
+    #admin-dashboard-view tbody tr:hover {
+      background: #f8fafc;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .admin-nav-btn,
+      .admin-stat-card {
+        transition: none;
+      }
+      .admin-nav-btn:not(.active):hover,
+      .admin-stat-card:hover {
+        transform: none;
+      }
+    }
+
+    /* Sembunyikan Scrollbar di Mode TV */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mode Cetak Laporan Admin */
+    @media print {
+      body * { visibility: hidden; }
+      #printable-report, #printable-report * { visibility: visible; }
+      #printable-report {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-arraniry-950 text-white font-sans antialiased selection:bg-arraniry-gold selection:text-arraniry-950 overflow-x-hidden">
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. DISPLAY TV ANDROID (TAMPILAN UTAMA RAPI, SIMETRIS & MUDAH DIBACA)  -->
+  <!-- ===================================================================== -->
+  <div id="tv-display-view" class="min-h-screen lg:h-screen w-full bg-masjid-theme flex flex-col justify-between p-4 md:p-5 lg:p-6 gap-4 relative overflow-y-auto lg:overflow-hidden">
+
+    <!-- HEADER: IDENTITAS MASJID, COUNTDOWN SHALAT & JAM DIGITAL -->
+    <header class="panel-card rounded-2xl px-5 py-3.5 md:px-6 md:py-4 flex flex-col lg:flex-row items-center justify-between gap-4 shrink-0">
+      
+      <!-- Kiri: Logo & Nama Masjid -->
+      <div class="flex items-center gap-4 w-full lg:w-auto justify-center lg:justify-start">
+        <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl overflow-hidden bg-white border border-arraniry-gold/40 shrink-0">
+          <img src="images.jpg" alt="Logo Masjid Fathun Qarib" class="w-full h-full object-contain" />
+        </div>
+        <div class="text-center sm:text-left">
+          <div class="flex items-center justify-center sm:justify-start gap-2.5">
+            <span id="disp-sub-judul" class="text-xs font-extrabold tracking-widest uppercase text-arraniry-gold">
+              UIN AR-RANIRY BANDA ACEH
+            </span>
+            <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-500/30 text-[11px] font-medium text-emerald-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="sync-text">Siap</span>
+            </span>
+          </div>
+          <h1 id="disp-nama-masjid" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight mt-0.5">
+            MASJID FATHUN QARIB
+          </h1>
+          <p id="disp-alamat" class="text-xs md:text-sm text-emerald-100/75 mt-0.5">
+            Jl. Syeikh Abdul Rauf, Kopelma Darussalam, Banda Aceh
+          </p>
+        </div>
+      </div>
+
+      <!-- Tengah: Hitung Mundur Waktu Shalat Berikutnya -->
+      <div class="panel-subcard rounded-2xl px-6 py-2.5 text-center border border-arraniry-gold/25 shrink-0">
+        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-200 block">
+          Menuju <span id="next-prayer-name" class="text-arraniry-gold font-extrabold">Dzuhur</span>
+        </span>
+        <span id="next-prayer-countdown" class="font-mono text-2xl md:text-3xl font-extrabold text-white tracking-wider">
+          -00:00:00
+        </span>
+      </div>
+
+      <!-- Kanan: Jam Digital & Tanggal -->
+      <div class="flex items-center justify-between sm:justify-end gap-4 w-full lg:w-auto">
+        <div class="text-center sm:text-right flex-1 sm:flex-initial">
+          <div id="digital-clock" class="font-mono text-4xl sm:text-5xl lg:text-6xl font-extrabold text-arraniry-gold tracking-tight leading-none">
+            08:50:00
+          </div>
+          <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 mt-1.5 text-xs md:text-sm">
+            <span id="masehi-date" class="font-semibold text-white">Selasa, 1 Desember 2026</span>
+            <span class="text-arraniry-gold font-bold">•</span>
+            <span id="hijri-date" class="font-semibold text-emerald-300">21 Jumadil Akhir 1448 H</span>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi TV (Fullscreen & Admin) -->
+        <div class="flex flex-col gap-2 border-l border-white/15 pl-3.5 shrink-0">
+          <button onclick="toggleFullscreen()" title="Layar Penuh TV" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+            <i class="fas fa-expand text-sm"></i>
+          </button>
+          <button onclick="openLoginModal()" title="Panel Admin" class="w-10 h-10 rounded-xl bg-arraniry-gold/20 hover:bg-arraniry-gold text-arraniry-gold hover:text-arraniry-950 flex items-center justify-center transition">
+            <i class="fas fa-sliders text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT: SLIDER POSTER (KIRI) & KARTU INFORMASI TERSTRUKTUR (KANAN) -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
+      
+      <!-- KOLOM KIRI (7/12): POSTER & PENGUMUMAN VISUAL -->
+      <section class="lg:col-span-7 panel-card rounded-2xl overflow-hidden relative flex flex-col justify-end min-h-[280px] sm:min-h-[360px] lg:h-full">
+        <div id="slider-container" class="absolute inset-0 w-full h-full bg-arraniry-950"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-arraniry-950 via-arraniry-950/35 to-transparent pointer-events-none"></div>
+
+        <div class="relative z-10 p-6 md:p-8 flex flex-col justify-end">
+          <div class="max-w-2xl">
+            <h2 id="slide-title" class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-tight drop-shadow">
+              Selamat Datang di Masjid Fathun Qarib
+            </h2>
+            <p id="slide-subtitle" class="text-sm md:text-base text-emerald-100/90 mt-2 line-clamp-2 leading-relaxed">
+              Pusat Ibadah & Pengembangan Karakter Islami Civitas Akademika UIN Ar-Raniry Banda Aceh
+            </p>
+          </div>
+          <div id="slider-dots" class="flex items-center gap-2 mt-4"></div>
+        </div>
+      </section>
+
+      <!-- KOLOM KANAN (5/12): KAS MASJID, PETUGAS JUMAT & AGENDA KAJIAN -->
+      <section class="lg:col-span-5 flex flex-col gap-4 min-h-0 lg:h-full">
+        
+        <!-- KARTU 1: INFORMASI KAS MASJID -->
+        <div class="panel-card rounded-2xl p-4 md:p-5 shrink-0">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs md:text-sm font-extrabold uppercase tracking-wider text-arraniry-gold flex items-center gap-2">
+              <i class="fas fa-wallet"></i> Laporan Keuangan Kas Masjid
+            </h3>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-900/80 text-emerald-300 border border-emerald-500/20">
+              Transparansi BKM
+            </span>
+          </div>
+
+          <div class="panel-subcard rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs text-emerald-200/80 block">Saldo Akhir Kas Masjid</span>
+              <span id="disp-saldo-akhir" class="text-2xl sm:text-3xl font-extrabold text-white font-mono mt-0.5 block">
+                Rp 0
+              </span>
+            </div>
+            <div class="sm:text-right text-xs md:text-sm space-y-1 sm:border-l sm:border-white/10 sm:pl-4">
+              <div class="text-emerald-400 font-semibold flex items-center sm:justify-end gap-1.5">
+                <i class="fas fa-arrow-down text-[10px]"></i>
+                <span>Masuk: <strong id="disp-total-masuk" class="font-mono">Rp 0</strong></span>
+              </div>
+              <div class="text-rose-400 font-semibold flex items-center sm:justify-end gap-1.5">
+                <i class="fas fa-arrow-up text-[10px]"></i>
+                <span>Keluar: <strong id="disp-total-keluar" class="font-mono">Rp 0</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KARTU 2: PETUGAS SHALAT JUMAT -->
+        <div class="panel-card rounded-2xl p-4 md:p-5 shrink-0">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs md:text-sm font-extrabold uppercase tracking-wider text-arraniry-gold flex items-center gap-2">
+              <i class="fas fa-mosque"></i> Petugas Shalat Jumat
+            </h3>
+            <span id="disp-jumat-tanggal" class="text-xs font-semibold text-emerald-200">
+              Jumat Pekan Ini
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-xs md:text-sm">
+            <div class="panel-subcard p-3 rounded-xl">
+              <span class="text-[11px] font-semibold uppercase text-emerald-300 block">Khatib</span>
+              <span id="disp-jumat-khatib" class="font-bold text-white line-clamp-2 mt-1 leading-snug">-</span>
+            </div>
+            <div class="panel-subcard p-3 rounded-xl">
+              <span class="text-[11px] font-semibold uppercase text-emerald-300 block">Imam</span>
+              <span id="disp-jumat-imam" class="font-bold text-white line-clamp-2 mt-1 leading-snug">-</span>
+            </div>
+            <div class="panel-subcard p-3 rounded-xl">
+              <span class="text-[11px] font-semibold uppercase text-emerald-300 block">Muadzin</span>
+              <span id="disp-jumat-muadzin" class="font-bold text-white line-clamp-2 mt-1 leading-snug">-</span>
+            </div>
+          </div>
+          <div class="mt-2.5 px-3 py-2 rounded-xl bg-arraniry-gold/10 border border-arraniry-gold/20 text-xs md:text-sm text-emerald-50 truncate">
+            <span class="text-arraniry-gold font-bold">Tema Khutbah:</span> <span id="disp-jumat-tema">-</span>
+          </div>
+        </div>
+
+        <!-- KARTU 3: AGENDA KAJIAN RUTIN -->
+        <div class="panel-card rounded-2xl p-4 md:p-5 flex-1 flex flex-col min-h-0">
+          <div class="flex items-center justify-between mb-3 shrink-0">
+            <h3 class="text-xs md:text-sm font-extrabold uppercase tracking-wider text-arraniry-gold flex items-center gap-2">
+              <i class="fas fa-book-open"></i> Agenda Kajian Rutin
+            </h3>
+            <span class="text-xs text-emerald-300/80">Civitas Akademika</span>
+          </div>
+
+          <div id="disp-kajian-list" class="flex-1 overflow-y-auto no-scrollbar space-y-2.5">
+            <!-- Dirender via JS -->
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- FOOTER: 7 KARTU WAKTU SHALAT & RUNNING TEXT -->
+    <footer class="space-y-3 shrink-0">
+      <div id="prayer-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 md:gap-3">
+        <!-- Dirender via JS -->
+      </div>
+
+      <div class="panel-card rounded-2xl h-12 flex items-center overflow-hidden border border-arraniry-gold/30">
+        <div class="bg-arraniry-gold text-arraniry-950 font-extrabold text-xs md:text-sm px-5 h-full flex items-center gap-2 shrink-0 z-10">
+          <i class="fas fa-bullhorn"></i>
+          <span>INFORMASI</span>
+        </div>
+        <div class="flex-1 overflow-hidden relative flex items-center">
+          <div id="disp-running-text" class="animate-marquee text-sm md:text-base font-medium text-white tracking-wide">
+            Memuat informasi berjalan Masjid Fathun Qarib UIN Ar-Raniry Banda Aceh...
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. OVERLAY HITUNG MUNDUR IQAMAH (OTOMATIS SAAT MASUK WAKTU SHALAT)      -->
+  <!-- ===================================================================== -->
+  <div id="iqamah-overlay" class="fixed inset-0 z-50 bg-arraniry-950/98 backdrop-blur-xl hidden flex-col items-center justify-center p-6 text-center">
+    <div class="max-w-3xl w-full panel-card rounded-3xl p-8 md:p-14 border-2 border-arraniry-gold shadow-2xl">
+      <div class="w-20 h-20 mx-auto rounded-full bg-arraniry-gold/20 border-2 border-arraniry-gold flex items-center justify-center mb-6 animate-pulse overflow-hidden">
+        <img src="images.jpg" alt="Logo Masjid Fathun Qarib" class="w-16 h-16 rounded-full object-contain bg-white" />
+      </div>
+      <span class="text-sm md:text-base font-bold uppercase tracking-[0.25em] text-emerald-300">
+        Telah Masuk Waktu Shalat
+      </span>
+      <h2 id="iqamah-prayer-title" class="text-4xl md:text-6xl font-extrabold text-white mt-2">
+        SHALAT DZUHUR
+      </h2>
+      <p class="text-emerald-200 text-sm md:text-lg mt-3">
+        Mohon luruskan dan rapatkan shaf serta nonaktifkan nada dering handphone Anda.
+      </p>
+
+      <div class="my-8 py-6 px-8 rounded-2xl bg-arraniry-950/90 border border-arraniry-gold/40 inline-block">
+        <span class="text-xs uppercase tracking-widest text-arraniry-gold block mb-1">Hitung Mundur Menuju Iqamah</span>
+        <div id="iqamah-timer" class="font-mono text-6xl md:text-8xl font-extrabold text-white tracking-wider">
+          10:00
+        </div>
+      </div>
+
+      <div>
+        <button onclick="closeIqamahOverlay()" class="px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold text-emerald-200 transition">
+          Tutup Layar Hitung Mundur
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MODAL LOGIN ADMIN                                                 -->
+  <!-- ===================================================================== -->
+  <div id="login-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-arraniry-900 border border-arraniry-gold/40 rounded-3xl max-w-sm w-full p-7 shadow-2xl">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-arraniry-gold/20 text-arraniry-gold flex items-center justify-center">
+            <i class="fas fa-lock text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-lg text-white">Login Pengurus</h3>
+            <p class="text-xs text-emerald-300">Masjid Fathun Qarib</p>
+          </div>
+        </div>
+        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-emerald-200 mb-2">Masukkan PIN Akses Admin</label>
+          <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" required
+            class="w-full text-center font-mono text-3xl tracking-[0.5em] py-3.5 rounded-xl bg-arraniry-950 border border-emerald-600/50 text-arraniry-gold focus:outline-none focus:border-arraniry-gold" />
+        </div>
+        <button type="submit" id="btn-login-submit" class="w-full py-3.5 rounded-xl bg-arraniry-gold hover:bg-arraniry-goldLight text-arraniry-950 font-extrabold text-sm transition shadow-lg">
+          Masuk ke Dashboard Admin
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. DASHBOARD ADMIN LENGKAP (RESPONSIF & RAPI)                         -->
+  <!-- ===================================================================== -->
+  <div id="admin-dashboard-view" class="hidden min-h-screen bg-slate-100 text-slate-800 flex-col lg:flex-row">
+    
+    <!-- SIDEBAR NAVIGASI ADMIN -->
+    <aside class="w-full lg:w-72 bg-arraniry-950 text-white flex flex-col shrink-0 lg:sticky lg:top-0 lg:h-screen">
+      <div class="p-6 border-b border-white/10 flex items-center justify-between lg:justify-start gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl overflow-hidden bg-white">
+            <img src="images.jpg" alt="Logo Masjid Fathun Qarib" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base leading-tight">Admin Panel</h2>
+            <p class="text-xs text-arraniry-gold">Masjid Fathun Qarib</p>
+          </div>
+        </div>
+        <button onclick="exitAdminMode()" class="lg:hidden px-3 py-1.5 rounded-lg bg-emerald-800 text-xs font-bold">
+          Ke Layar TV
+        </button>
+      </div>
+
+      <nav class="flex-1 p-4 flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="switchAdminTab('laporan')" data-tab="laporan" class="admin-nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap transition bg-arraniry-gold text-arraniry-950">
+          <i class="fas fa-chart-pie w-5"></i> Ringkasan & Laporan
+        </button>
+        <button onclick="switchAdminTab('keuangan')" data-tab="keuangan" class="admin-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+          <i class="fas fa-coins w-5"></i> Input Kas & Infak
+        </button>
+        <button onclick="switchAdminTab('jumat')" data-tab="jumat" class="admin-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+          <i class="fas fa-user-tie w-5"></i> Petugas Shalat Jumat
+        </button>
+        <button onclick="switchAdminTab('kajian')" data-tab="kajian" class="admin-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+          <i class="fas fa-book-quran w-5"></i> Agenda Kajian & Teks
+        </button>
+        <button onclick="switchAdminTab('galeri')" data-tab="galeri" class="admin-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+          <i class="fas fa-images w-5"></i> Poster Slide (G-Drive)
+        </button>
+        <button onclick="switchAdminTab('builder')" data-tab="builder" class="admin-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
+          <i class="fas fa-sliders w-5"></i> Pengaturan & API
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-white/10 hidden lg:block space-y-2">
+        <button onclick="openTVDisplay()" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+          <i class="fas fa-tv"></i> Tampilkan Layar TV
+        </button>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN ADMIN -->
+    <main class="flex-1 p-5 md:p-8 overflow-y-auto">
+      
+      <!-- Top Bar Admin -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-emerald-700 mb-1">Panel Pengelolaan</p>
+          <h1 id="admin-page-title" class="text-2xl font-extrabold text-slate-900">Ringkasan & Laporan Masjid</h1>
+          <p class="text-sm text-slate-500">Kelola data terintegrasi Google Spreadsheet & Google Drive</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="syncFromGoogleSheet(true)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-2 shadow-sm transition">
+            <i class="fas fa-sync-alt text-emerald-600"></i> Sinkronisasi Data
+          </button>
+          <button onclick="exitAdminMode()" class="hidden sm:flex px-4 py-2.5 rounded-xl bg-arraniry-900 hover:bg-arraniry-800 text-white text-xs font-bold items-center gap-2 shadow-sm transition">
+            <i class="fas fa-tv text-arraniry-gold"></i> Mode Display TV
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: RINGKASAN & LAPORAN -->
+      <div id="tab-laporan" class="admin-tab-content space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="admin-stat-card bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Total Pemasukan</span>
+                <div id="adm-total-masuk" class="text-2xl md:text-3xl font-extrabold text-slate-900 font-mono mt-2">Rp 0</div>
+              </div>
+              <span class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <i class="fas fa-arrow-trend-up"></i>
+              </span>
+            </div>
+          </div>
+          <div class="admin-stat-card bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Total Pengeluaran</span>
+                <div id="adm-total-keluar" class="text-2xl md:text-3xl font-extrabold text-slate-900 font-mono mt-2">Rp 0</div>
+              </div>
+              <span class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <i class="fas fa-arrow-trend-down"></i>
+              </span>
+            </div>
+          </div>
+          <div class="admin-stat-card bg-arraniry-900 text-white rounded-2xl p-6 shadow-md">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-arraniry-gold">Saldo Akhir Kas Masjid</span>
+                <div id="adm-saldo-akhir" class="text-2xl md:text-3xl font-extrabold font-mono mt-2">Rp 0</div>
+              </div>
+              <span class="w-11 h-11 rounded-xl bg-white/10 text-arraniry-gold flex items-center justify-center">
+                <i class="fas fa-wallet"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Laporan Keuangan Lengkap -->
+        <div id="printable-report" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-extrabold text-lg text-slate-900">Laporan Kas Masjid Fathun Qarib</h3>
+              <p class="text-xs text-slate-500">UIN Ar-Raniry Banda Aceh • Rekapitulasi Transaksi</p>
+            </div>
+            <div class="flex items-center gap-2 print:hidden">
+              <button onclick="exportKeuanganCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2">
+                <i class="fas fa-file-excel"></i> Unduh Excel (CSV)
+              </button>
+              <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-2">
+                <i class="fas fa-print"></i> Cetak PDF
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                  <th class="py-3.5 px-4 font-bold">Tanggal</th>
+                  <th class="py-3.5 px-4 font-bold">Jenis</th>
+                  <th class="py-3.5 px-4 font-bold">Kategori</th>
+                  <th class="py-3.5 px-4 font-bold">Uraian Transaksi</th>
+                  <th class="py-3.5 px-4 font-bold text-right">Nominal (Rp)</th>
+                </tr>
+              </thead>
+              <tbody id="adm-laporan-tbody" class="divide-y divide-slate-100">
+                <!-- Dirender via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INPUT KAS & KEUANGAN -->
+      <div id="tab-keuangan" class="admin-tab-content hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl">
+          <h3 class="font-extrabold text-lg text-slate-900 mb-4">Input Transaksi Keuangan Baru</h3>
+          <form onsubmit="submitKeuangan(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Transaksi</label>
+                <input type="date" id="inp-keu-tanggal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenis Transaksi</label>
+                <select id="inp-keu-jenis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+                  <option value="Pemasukan">Pemasukan (+)</option>
+                  <option value="Pengeluaran">Pengeluaran (-)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Kategori</label>
+                <select id="inp-keu-kategori" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                  <option value="Infak Jumat">Infak Jumat</option>
+                  <option value="Infak Harian">Infak Kotak Amal Harian</option>
+                  <option value="Donasi / Wakaf">Donasi / Wakaf Civitas</option>
+                  <option value="Operasional">Operasional & Honorarium</option>
+                  <option value="Pemeliharaan">Pemeliharaan & Kebersihan</option>
+                  <option value="Konsumsi Kajian">Konsumsi Kajian / Kegiatan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nominal (Rupiah)</label>
+                <input type="number" id="inp-keu-nominal" placeholder="Contoh: 1500000" min="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Keterangan / Uraian</label>
+              <input type="text" id="inp-keu-uraian" placeholder="Contoh: Infak Shalat Jumat Jamaah Kampus" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-arraniry-800 hover:bg-arraniry-900 text-white font-bold text-sm transition">
+              Simpan Transaksi ke Spreadsheet
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-base text-slate-900 mb-4">Riwayat Transaksi (Klik Hapus jika salah input)</h3>
+          <div id="adm-keuangan-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PETUGAS JUMAT -->
+      <div id="tab-jumat" class="admin-tab-content hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl">
+          <h3 class="font-extrabold text-lg text-slate-900 mb-4">Input Jadwal Petugas Shalat Jumat</h3>
+          <form onsubmit="submitJumat(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Shalat Jumat</label>
+              <input type="date" id="inp-jmt-tanggal" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Khatib</label>
+                <input type="text" id="inp-jmt-khatib" placeholder="Prof. Dr. H. ..." required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Imam</label>
+                <input type="text" id="inp-jmt-imam" placeholder="Ust. H. ..." required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Muadzin</label>
+                <input type="text" id="inp-jmt-muadzin" placeholder="Tgk. ..." required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Tema Khutbah Jumat</label>
+              <input type="text" id="inp-jmt-tema" placeholder="Judul / Tema Khutbah" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-arraniry-800 hover:bg-arraniry-900 text-white font-bold text-sm transition">
+              Update Petugas Jumat
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-base text-slate-900 mb-4">Daftar Jadwal Petugas Jumat</h3>
+          <div id="adm-jumat-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: AGENDA KAJIAN & RUNNING TEXT -->
+      <div id="tab-kajian" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Form Kajian -->
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-extrabold text-lg text-slate-900 mb-4">Tambah Agenda Kajian</h3>
+            <form onsubmit="submitKajian(event)" class="space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Hari / Tanggal Kajian</label>
+                  <input type="date" id="inp-kjn-hari" lang="id-ID" onchange="updateKajianDateLabel()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                  <p id="inp-kjn-hari-indonesia" class="mt-1 text-xs text-emerald-700" aria-live="polite"></p>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Waktu</label>
+                  <input type="text" id="inp-kjn-waktu" placeholder="Ba'da Maghrib" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Judul Kajian / Kitab</label>
+                <input type="text" id="inp-kjn-judul" placeholder="Tafsir Al-Misbah" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Pemateri / Ustadz</label>
+                  <input type="text" id="inp-kjn-pemateri" placeholder="Dr. Tgk. H. ..." required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Tempat</label>
+                  <input type="text" id="inp-kjn-tempat" value="Ruang Utama Masjid" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-arraniry-800 text-white font-bold text-sm">
+                Tambah Kajian
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h4 class="font-bold text-sm text-slate-800 mb-3">Daftar Kajian Aktif</h4>
+            <div id="adm-kajian-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Form Running Text -->
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-extrabold text-lg text-slate-900 mb-4">Tambah Informasi Running Text</h3>
+            <form onsubmit="submitRunningText(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kalimat Pengumuman Berjalan</label>
+                <textarea id="inp-txt-teks" rows="3" placeholder="Tulis pengumuman untuk jamaah..." required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-arraniry-800 text-white font-bold text-sm">
+                Tambah ke Layar TV
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h4 class="font-bold text-sm text-slate-800 mb-3">Daftar Teks Berjalan</h4>
+            <div id="adm-text-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: GALERI & UPLOAD POSTER KE GOOGLE DRIVE -->
+      <div id="tab-galeri" class="admin-tab-content hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl">
+          <h3 class="font-extrabold text-lg text-slate-900 mb-1">Upload Poster / Slide ke Google Drive</h3>
+          <p class="text-xs text-slate-500 mb-4">Gambar otomatis dikompresi agar tampil cepat di layar TV Android.</p>
+          
+          <form onsubmit="submitSlideUpload(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Judul Utama Poster</label>
+              <input type="text" id="inp-sld-judul" placeholder="Contoh: Kajian Akbar Ramadhan 1448 H" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Subjudul / Keterangan Singkat</label>
+              <input type="text" id="inp-sld-subjudul" placeholder="Bersama Rektor & Civitas Akademika UIN Ar-Raniry" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pilih File Gambar Poster (JPG/PNG)</label>
+              <input type="file" id="inp-sld-file" accept="image/*" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Atau Tempel URL Gambar Langsung (Opsional)</label>
+              <input type="url" id="inp-sld-url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button type="submit" id="btn-upload-slide" class="px-6 py-3 rounded-xl bg-arraniry-800 hover:bg-arraniry-900 text-white font-bold text-sm transition">
+              <i class="fas fa-cloud-upload-alt mr-1.5"></i> Simpan & Upload ke Google Drive
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-base text-slate-900 mb-4">Daftar Slide Aktif di Layar TV</h3>
+          <div id="adm-galeri-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: PENGATURAN & KONEKSI API GOOGLE APPS SCRIPT -->
+      <div id="tab-builder" class="admin-tab-content hidden space-y-6 max-w-3xl">
+        <!-- Koneksi API -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-lg text-slate-900 mb-1">Koneksi Google Spreadsheet & Drive API</h3>
+          <p class="text-xs text-slate-500 mb-4">Tempel URL Web App hasil deploy file <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">code.gs</code> di bawah ini.</p>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="url" id="inp-gas-url" placeholder="https://script.google.com/macros/s/...../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono" />
+            <button onclick="saveGasUrl()" class="px-5 py-2.5 rounded-xl bg-arraniry-gold hover:bg-arraniry-goldLight text-arraniry-950 font-extrabold text-sm shrink-0">
+              Simpan & Hubungkan
+            </button>
+          </div>
+        </div>
+
+        <!-- Identitas & Jeda Iqamah -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="font-extrabold text-lg text-slate-900 mb-4">Pengaturan Identitas & Jeda Iqamah</h3>
+          <form onsubmit="submitConfigUpdate(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Masjid</label>
+                <input type="text" id="cfg-nama" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sub Judul / Institusi</label>
+                <input type="text" id="cfg-subjudul" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Masjid</label>
+              <input type="text" id="cfg-alamat" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+
+            <div class="pt-2">
+              <label class="block text-xs font-bold text-slate-700 mb-2">Durasi Hitung Mundur Iqamah (Menit)</label>
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                <div>
+                  <span class="text-[11px] text-slate-500 block">Subuh</span>
+                  <input type="number" id="cfg-iq-subuh" min="1" max="30" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-500 block">Dzuhur</span>
+                  <input type="number" id="cfg-iq-dzuhur" min="1" max="30" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-500 block">Ashar</span>
+                  <input type="number" id="cfg-iq-ashar" min="1" max="30" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-500 block">Maghrib</span>
+                  <input type="number" id="cfg-iq-maghrib" min="1" max="30" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-500 block">Isya</span>
+                  <input type="number" id="cfg-iq-isya" min="1" max="30" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="px-6 py-3 rounded-xl bg-arraniry-800 hover:bg-arraniry-900 text-white font-bold text-sm">
+              Simpan Pengaturan
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC: HISAB BANDA ACEH, CACHE CEPAT, SLIDER & API         -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY_DATA = "masjid_fathun_qarib_data_v2";
+    const STORAGE_KEY_API = "masjid_fathun_qarib_gas_url";
+    const STORAGE_KEY_SESSION = "masjid_fathun_qarib_admin_session";
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbx_zP1sJZ59ceNbFKWxhQ4s10EQsMst-zjNWQi2_XHZN0TfCc3v7gEWFR1KSQvbZhyMuA/exec";
+    const PREVIOUS_DEFAULT_API_URL = "https://script.google.com/a/macros/ar-raniry.ac.id/s/AKfycby_81LXuN33muV4zdZNqmPI8tAFsITBTrWUU9VO3x424x8Q2xDVZ2R-a1WAhv0l2R0lMw/exec";
+    const DEFAULT_PIN = "1122";
+
+    const savedApiUrl = localStorage.getItem(STORAGE_KEY_API);
+    if (savedApiUrl === null || savedApiUrl === PREVIOUS_DEFAULT_API_URL) {
+      localStorage.setItem(STORAGE_KEY_API, DEFAULT_API_URL);
+    }
+
+    // Data Default Awal (Langsung tampil instan tanpa loading)
+    const defaultMasjidData = {
+      config: {
+        nama_masjid: "MASJID FATHUN QARIB",
+        sub_judul: "UIN AR-RANIRY BANDA ACEH",
+        alamat: "Jl. Syeikh Abdul Rauf, Kopelma Darussalam, Banda Aceh",
+        iqamah_subuh: "12",
+        iqamah_dzuhur: "10",
+        iqamah_ashar: "10",
+        iqamah_maghrib: "7",
+        iqamah_isya: "10",
+        koreksi_hijriah: "0"
+      },
+      keuangan: {
+        transaksi: [
+          { ID: "TRX-001", Tanggal: "2026-11-27", Jenis: "Pemasukan", Kategori: "Infak Jumat", Uraian: "Kotak Amal Shalat Jumat Pekan Lalu", Nominal: 8450000 },
+          { ID: "TRX-002", Tanggal: "2026-11-28", Jenis: "Pemasukan", Kategori: "Infak Harian", Uraian: "Infak Kotak Kaca Utama", Nominal: 1250000 },
+          { ID: "TRX-003", Tanggal: "2026-11-29", Jenis: "Pengeluaran", Kategori: "Operasional", Uraian: "Honor Khatib & Imam Jumat", Nominal: 1000000 },
+          { ID: "TRX-004", Tanggal: "2026-11-30", Jenis: "Pengeluaran", Kategori: "Pemeliharaan", Uraian: "Perawatan AC & Kebersihan Karpet", Nominal: 750000 }
+        ],
+        totalMasuk: 9700000,
+        totalKeluar: 1750000,
+        saldoAkhir: 7950000
+      },
+      jumat: [
+        {
+          ID: "JMT-01",
+          Tanggal: "2026-12-04",
+          Khatib: "Prof. Dr. H. Mujiburrahman, M.Ag.",
+          Imam: "Ust. H. Ivan Aulia, Lc., M.A.",
+          Muadzin: "Tgk. Muhammad Al-Farisi",
+          Tema_Khutbah: "Membangun Peradaban Kampus Berbasis Nilai Qur'ani"
+        }
+      ],
+      kajian: [
+        { ID: "KJN-01", Hari_Tanggal: "Setiap Senin", Waktu: "Ba'da Maghrib", Judul_Kajian: "Kajian Tafsir Al-Misbah", Pemateri: "Dr. Tgk. H. Ajidar Matsyah, Lc., M.A.", Tempat: "Ruang Utama" },
+        { ID: "KJN-02", Hari_Tanggal: "Setiap Rabu", Waktu: "Ba'da Maghrib", Judul_Kajian: "Fiqih Muamalah Kontemporer", Pemateri: "Dr. Hafas Furqani, M.Ec.", Tempat: "Ruang Utama" },
+        { ID: "KJN-03", Hari_Tanggal: "Setiap Sabtu", Waktu: "Ba'da Subuh", Judul_Kajian: "Tazkiyatun Nafs & Tasawuf", Pemateri: "Prof. Dr. Syamsul Rijal, M.Ag.", Tempat: "Ruang Utama" }
+      ],
+      galeri: [
+        {
+          ID: "SLD-01",
+          Judul: "Selamat Datang di Masjid Fathun Qarib",
+          Subjudul: "Pusat Ibadah & Pengembangan Karakter Islami Civitas Akademika UIN Ar-Raniry Banda Aceh",
+          URL_Gambar: "https://images.unsplash.com/photo-1584551246679-0daf3d275d0f?auto=format&fit=crop&w=1600&q=80",
+          Status: "Aktif"
+        },
+        {
+          ID: "SLD-02",
+          Judul: "Luruskan dan Rapatkan Shaf Shalat",
+          Subjudul: "Sesungguhnya lurus dan rapatnya shaf termasuk kesempurnaan shalat berjamaah",
+          URL_Gambar: "https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=1600&q=80",
+          Status: "Aktif"
+        }
+      ],
+      runningText: [
+        { ID: "TXT-01", Teks: "Harap menonaktifkan atau mengheningkan nada dering handphone selama berada di dalam area Masjid Fathun Qarib.", Status: "Aktif" },
+        { ID: "TXT-02", Teks: "Mari salurkan infak dan sedekah terbaik Anda untuk kemakmuran Masjid Fathun Qarib UIN Ar-Raniry Banda Aceh.", Status: "Aktif" },
+        { ID: "TXT-03", Teks: "Jadwal Kajian Rutin Civitas Akademika dilaksanakan setiap Senin & Rabu Ba'da Maghrib serta Sabtu Ba'da Subuh.", Status: "Aktif" }
+      ]
+    };
+
+    let appState = loadCachedData();
+    let currentSlideIndex = 0;
+    let slideInterval = null;
+    let iqamahCountdownInterval = null;
+    let lastTriggeredPrayerKey = "";
+
+    function loadCachedData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DATA);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(defaultMasjidData));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultMasjidData));
+      }
+    }
+
+    function saveCachedData(data) {
+      const serializedData = JSON.stringify(data);
+      const hasChanged = JSON.stringify(appState) !== serializedData;
+      appState = data;
+      try {
+        if (localStorage.getItem(STORAGE_KEY_DATA) !== serializedData) {
+          localStorage.setItem(STORAGE_KEY_DATA, serializedData);
+        }
+      } catch (e) {}
+      if (hasChanged) renderAllUI();
+    }
+
+    function formatDateIndonesia(value) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+      if (!match) return "";
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+      const date = new Date(year, month - 1, day, 12);
+      if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return "";
+      return new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function updateKajianDateLabel() {
+      const input = document.getElementById("inp-kjn-hari");
+      const label = document.getElementById("inp-kjn-hari-indonesia");
+      label.textContent = formatDateIndonesia(input.value) || "Pilih tanggal untuk menampilkan hari.";
+    }
+
+    function initializeKajianDateInput() {
+      const input = document.getElementById("inp-kjn-hari");
+      if (!input.value) {
+        const now = new Date();
+        input.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      }
+      updateKajianDateLabel();
+    }
+
+    window.addEventListener("storage", event => {
+      if (event.key !== STORAGE_KEY_DATA || !event.newValue) return;
+      try {
+        const updatedState = JSON.parse(event.newValue);
+        if (!updatedState || typeof updatedState !== "object" || Array.isArray(updatedState)) {
+          throw new Error("Format data CMS dari tab lain tidak valid.");
+        }
+        if (JSON.stringify(appState) === JSON.stringify(updatedState)) return;
+        appState = updatedState;
+        renderAllUI();
+      } catch (error) {
+        console.error("Gagal memperbarui tampilan dari tab lain:", error);
+      }
+    });
+
+    // Format Rupiah
+    function formatRupiah(num) {
+      return "Rp " + (Number(num) || 0).toLocaleString("id-ID");
+    }
+
+    function escapeHTML(value) {
+      const replacements = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" };
+      return String(value === null || value === undefined ? "" : value).replace(/[&<>"']/g, character => replacements[character]);
+    }
+
+    function inlineString(value) {
+      return escapeHTML(JSON.stringify(String(value === null || value === undefined ? "" : value)));
+    }
+
+    function safeImageUrl(value) {
+      const url = String(value || "").trim();
+      return /^https:\/\//i.test(url) || /^data:image\/(?:jpeg|png|webp);base64,/i.test(url) ? url : "";
+    }
+
+    // Toast Notifikasi
+    function showToast(msg, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = type === "error"
+        ? "bg-rose-600 text-white border-rose-400"
+        : "bg-arraniry-900 text-white border-arraniry-gold";
+      toast.className = `px-4 py-3 rounded-xl border shadow-xl text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 ${colors}`;
+      const icon = document.createElement("i");
+      icon.className = `fas ${type === "error" ? "fa-exclamation-circle" : "fa-check-circle text-arraniry-gold"}`;
+      const message = document.createElement("span");
+      message.textContent = String(msg);
+      toast.append(icon, message);
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // KALKULASI WAKTU SHALAT PRESISI BANDA ACEH (5.5768° LU, 95.3674° BT, UTC+7)
+    // =========================================================================
+    function getBandaAcehPrayerTimes(date) {
+      const lat = 5.5768;
+      const lng = 95.3674;
+      const tz = 7;
+
+      const start = new Date(date.getFullYear(), 0, 0);
+      const diff = date - start;
+      const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+      const gamma = ((2 * Math.PI) / 365) * (dayOfYear - 1);
+      const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+      const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+
+      const latRad = (lat * Math.PI) / 180;
+      const solarNoon = 12 + tz - lng / 15 - eqTime / 60;
+
+      function hourAngle(angleDeg) {
+        const angleRad = (angleDeg * Math.PI) / 180;
+        const cosH = (Math.sin(angleRad) - Math.sin(latRad) * Math.sin(decl)) / (Math.cos(latRad) * Math.cos(decl));
+        if (cosH > 1 || cosH < -1) return 0;
+        return (Math.acos(cosH) * 180) / Math.PI / 15;
+      }
+
+      // Standar Kemenag RI: Subuh -20°, Terbit -0.833°, Ashar Syafi'i (bayangan = 1 + tan|lat-decl|), Maghrib -0.833°, Isya -18°
+      const subuhH = solarNoon - hourAngle(-20) + 2 / 60; // +2 menit ihtiyat
+      const terbitH = solarNoon - hourAngle(-0.833);
+      const imsakH = subuhH - 10 / 60;
+      const dzuhurH = solarNoon + 3 / 60;
+
+      const asharAngle = -(Math.atan(1 + Math.tan(Math.abs(latRad - decl))) * 180) / Math.PI;
+      const asharH = solarNoon + hourAngle(asharAngle) + 2 / 60;
+      const maghribH = solarNoon + hourAngle(-0.833) + 2 / 60;
+      const isyaH = solarNoon + hourAngle(-18) + 2 / 60;
+
+      function fmt(hFloat) {
+        let totalMin = Math.round(hFloat * 60);
+        let hh = Math.floor(totalMin / 60) % 24;
+        let mm = totalMin % 60;
+        return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+      }
+
+      return [
+        { key: "imsak", name: "Imsak", time: fmt(imsakH), isPrayer: false },
+        { key: "subuh", name: "Subuh", time: fmt(subuhH), isPrayer: true },
+        { key: "terbit", name: "Syuruq", time: fmt(terbitH), isPrayer: false },
+        { key: "dzuhur", name: "Dzuhur", time: fmt(dzuhurH), isPrayer: true },
+        { key: "ashar", name: "Ashar", time: fmt(asharH), isPrayer: true },
+        { key: "maghrib", name: "Maghrib", time: fmt(maghribH), isPrayer: true },
+        { key: "isya", name: "Isya", time: fmt(isyaH), isPrayer: true }
+      ];
+    }
+
+    // Update Jam Digital & Hitung Mundur Waktu Shalat Setiap Detik
+    function updateClockAndPrayers() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      document.getElementById("digital-clock").textContent = `${hh}:${mm}:${ss}`;
+
+      // Tanggal Masehi
+      const hariList = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const bulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      document.getElementById("masehi-date").textContent = `${hariList[now.getDay()]}, ${now.getDate()} ${bulanList[now.getMonth()]} ${now.getFullYear()}`;
+
+      // Tanggal Hijriah
+      try {
+        const hijriFmt = new Intl.DateTimeFormat("id-ID-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }).format(now);
+        document.getElementById("hijri-date").textContent = hijriFmt;
+      } catch (e) {}
+
+      // Jadwal Shalat
+      const prayers = getBandaAcehPrayerTimes(now);
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+      let nextPrayer = null;
+      let diffSec = 0;
+
+      for (let p of prayers) {
+        const [ph, pm] = p.time.split(":").map(Number);
+        const pSec = ph * 3600 + pm * 60;
+        if (pSec > nowSec) {
+          nextPrayer = p;
+          diffSec = pSec - nowSec;
+          break;
+        }
+      }
+
+      if (!nextPrayer) {
+        nextPrayer = prayers[0]; // Imsak besok
+        const [ph, pm] = nextPrayer.time.split(":").map(Number);
+        diffSec = (24 * 3600 - nowSec) + (ph * 3600 + pm * 60);
+      }
+
+      document.getElementById("next-prayer-name").textContent = nextPrayer.name;
+      const ch = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+      const cm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+      const cs = String(diffSec % 60).padStart(2, "0");
+      document.getElementById("next-prayer-countdown").textContent = `-${ch}:${cm}:${cs}`;
+
+      // Cek Otomatis Masuk Waktu Shalat (Trigger Layar Iqamah)
+      const currentHM = `${hh}:${mm}`;
+      const triggerKey = `${now.toDateString()}_${currentHM}`;
+      for (let p of prayers) {
+        if (p.isPrayer && p.time === currentHM && ss === "00" && lastTriggeredPrayerKey !== triggerKey) {
+          lastTriggeredPrayerKey = triggerKey;
+          triggerIqamahScreen(p);
+        }
+      }
+
+      // Render Kartu Waktu Shalat di Footer
+      const grid = document.getElementById("prayer-cards-grid");
+      grid.innerHTML = prayers.map(p => {
+        const isNext = p.key === nextPrayer.key;
+        return `
+          <div class="rounded-2xl py-3 px-3 text-center transition-all duration-300 ${
+            isNext
+              ? 'prayer-active'
+              : 'panel-card text-white'
+          }">
+            <div class="text-xs md:text-sm font-bold uppercase tracking-wider ${isNext ? 'text-arraniry-950' : 'text-emerald-300'}">
+              ${p.name}
+            </div>
+            <div class="font-mono text-2xl sm:text-3xl lg:text-4xl font-extrabold mt-1 leading-none">
+              ${p.time}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function triggerIqamahScreen(prayer) {
+      const cfg = appState.config || {};
+      const minsMap = {
+        subuh: Number(cfg.iqamah_subuh) || 12,
+        dzuhur: Number(cfg.iqamah_dzuhur) || 10,
+        ashar: Number(cfg.iqamah_ashar) || 10,
+        maghrib: Number(cfg.iqamah_maghrib) || 7,
+        isya: Number(cfg.iqamah_isya) || 10
+      };
+      const endTime = Date.now() + (minsMap[prayer.key] || 10) * 60 * 1000;
+
+      document.getElementById("iqamah-prayer-title").textContent = "SHALAT " + prayer.name.toUpperCase();
+      const overlay = document.getElementById("iqamah-overlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+
+      clearInterval(iqamahCountdownInterval);
+      const updateCountdown = () => {
+        const remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+        const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+        const s = String(remaining % 60).padStart(2, "0");
+        document.getElementById("iqamah-timer").textContent = `${m}:${s}`;
+        if (remaining <= 0) {
+          closeIqamahOverlay();
+        }
+      };
+      iqamahCountdownInterval = setInterval(updateCountdown, 1000);
+      updateCountdown();
+    }
+
+    function closeIqamahOverlay() {
+      clearInterval(iqamahCountdownInterval);
+      iqamahCountdownInterval = null;
+      const overlay = document.getElementById("iqamah-overlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    // =========================================================================
+    // RENDER SELURUH DATA KE DISPLAY TV & DASHBOARD ADMIN
+    // =========================================================================
+    function renderAllUI() {
+      const cfg = appState.config || {};
+      document.getElementById("disp-nama-masjid").textContent = cfg.nama_masjid || "MASJID FATHUN QARIB";
+      document.getElementById("disp-sub-judul").textContent = cfg.sub_judul || "UIN AR-RANIRY BANDA ACEH";
+      document.getElementById("disp-alamat").textContent = cfg.alamat || "Jl. Syeikh Abdul Rauf, Kopelma Darussalam, Banda Aceh";
+
+      // 1. Keuangan
+      const keu = appState.keuangan || { transaksi: [], totalMasuk: 0, totalKeluar: 0, saldoAkhir: 0 };
+      document.getElementById("disp-saldo-akhir").textContent = formatRupiah(keu.saldoAkhir);
+      document.getElementById("disp-total-masuk").textContent = formatRupiah(keu.totalMasuk);
+      document.getElementById("disp-total-keluar").textContent = formatRupiah(keu.totalKeluar);
+
+      document.getElementById("adm-saldo-akhir").textContent = formatRupiah(keu.saldoAkhir);
+      document.getElementById("adm-total-masuk").textContent = formatRupiah(keu.totalMasuk);
+      document.getElementById("adm-total-keluar").textContent = formatRupiah(keu.totalKeluar);
+
+      // Tabel Laporan Admin
+      document.getElementById("adm-laporan-tbody").innerHTML = (keu.transaksi || []).map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-mono text-xs text-slate-600">${escapeHTML(t.Tanggal)}</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${t.Jenis === 'Pemasukan' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${escapeHTML(t.Jenis)}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-slate-700 font-medium">${escapeHTML(t.Kategori)}</td>
+          <td class="py-3 px-4 text-slate-800">${escapeHTML(t.Uraian)}</td>
+          <td class="py-3 px-4 text-right font-mono font-bold ${t.Jenis === 'Pemasukan' ? 'text-emerald-700' : 'text-rose-600'}">
+            ${formatRupiah(t.Nominal)}
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById("adm-keuangan-list").innerHTML = (keu.transaksi || []).map(t => `
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-sm text-slate-800">${escapeHTML(t.Uraian)}</div>
+            <div class="text-xs text-slate-500">${escapeHTML(t.Tanggal)} • ${escapeHTML(t.Kategori)} • <strong class="${t.Jenis === 'Pemasukan' ? 'text-emerald-600' : 'text-rose-600'}">${formatRupiah(t.Nominal)}</strong></div>
+          </div>
+          <button onclick="deleteItem('Keuangan', ${inlineString(t.ID)})" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">
+            Hapus
+          </button>
+        </div>
+      `).join('');
+
+      // 2. Petugas Jumat
+      const jmtList = appState.jumat || [];
+      if (jmtList.length > 0) {
+        const latest = jmtList[0];
+        document.getElementById("disp-jumat-tanggal").textContent = latest.Tanggal;
+        document.getElementById("disp-jumat-khatib").textContent = latest.Khatib;
+        document.getElementById("disp-jumat-imam").textContent = latest.Imam;
+        document.getElementById("disp-jumat-muadzin").textContent = latest.Muadzin;
+        document.getElementById("disp-jumat-tema").textContent = latest.Tema_Khutbah;
+      }
+
+      document.getElementById("adm-jumat-list").innerHTML = jmtList.map(j => `
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-sm text-slate-900">${escapeHTML(j.Tanggal)} — Khatib: ${escapeHTML(j.Khatib)}</div>
+            <div class="text-xs text-slate-600">Imam: ${escapeHTML(j.Imam)} | Muadzin: ${escapeHTML(j.Muadzin)} | Tema: "${escapeHTML(j.Tema_Khutbah)}"</div>
+          </div>
+          <button onclick="deleteItem('Petugas_Jumat', ${inlineString(j.ID)})" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">
+            Hapus
+          </button>
+        </div>
+      `).join('');
+
+      // 3. Agenda Kajian
+      const kajianList = appState.kajian || [];
+      document.getElementById("disp-kajian-list").innerHTML = kajianList.map(k => `
+        <div class="panel-subcard rounded-xl p-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">${escapeHTML(k.Judul_Kajian)}</div>
+            <div class="text-xs text-emerald-200/85 truncate mt-0.5">${escapeHTML(k.Pemateri)}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-xs font-bold text-arraniry-gold block">${escapeHTML(k.Hari_Tanggal)}</span>
+            <span class="text-xs text-emerald-200">${escapeHTML(k.Waktu)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById("adm-kajian-list").innerHTML = kajianList.map(k => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-sm text-slate-800">${escapeHTML(k.Judul_Kajian)}</div>
+            <div class="text-xs text-slate-500">${escapeHTML(k.Hari_Tanggal)} (${escapeHTML(k.Waktu)}) • ${escapeHTML(k.Pemateri)}</div>
+          </div>
+          <button onclick="deleteItem('Agenda_Kajian', ${inlineString(k.ID)})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Hapus</button>
+        </div>
+      `).join('');
+
+      // 4. Running Text
+      const texts = appState.runningText || [];
+      const joinedText = texts.map(t => `✦  ${t.Teks}`).join("      ");
+      document.getElementById("disp-running-text").textContent = joinedText || "Selamat datang di Masjid Fathun Qarib UIN Ar-Raniry Banda Aceh.";
+
+      document.getElementById("adm-text-list").innerHTML = texts.map(t => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <p class="text-xs text-slate-700">${escapeHTML(t.Teks)}</p>
+          <button onclick="deleteItem('Running_Text', ${inlineString(t.ID)})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold shrink-0">Hapus</button>
+        </div>
+      `).join('');
+
+      // 5. Galeri Slide
+      setupSlider();
+      const galeri = appState.galeri || [];
+      document.getElementById("adm-galeri-list").innerHTML = galeri.map(g => `
+        <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 flex flex-col">
+          <img src="${escapeHTML(safeImageUrl(g.URL_Gambar))}" onerror="this.src='https://placehold.co/800x450/04392b/e5b842?text=Masjid+Fathun+Qarib'" class="w-full h-40 object-cover" />
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <h4 class="font-bold text-sm text-slate-900">${escapeHTML(g.Judul)}</h4>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHTML(g.Subjudul)}</p>
+            </div>
+            <button onclick="deleteItem('Galeri_Slide', ${inlineString(g.ID)})" class="mt-3 w-full py-2 rounded-xl bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold transition">
+              Hapus Slide
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      // 6. Isi Form Pengaturan
+      document.getElementById("inp-gas-url").value = localStorage.getItem(STORAGE_KEY_API) || "";
+      document.getElementById("cfg-nama").value = cfg.nama_masjid || "";
+      document.getElementById("cfg-subjudul").value = cfg.sub_judul || "";
+      document.getElementById("cfg-alamat").value = cfg.alamat || "";
+      document.getElementById("cfg-iq-subuh").value = cfg.iqamah_subuh || 12;
+      document.getElementById("cfg-iq-dzuhur").value = cfg.iqamah_dzuhur || 10;
+      document.getElementById("cfg-iq-ashar").value = cfg.iqamah_ashar || 10;
+      document.getElementById("cfg-iq-maghrib").value = cfg.iqamah_maghrib || 7;
+      document.getElementById("cfg-iq-isya").value = cfg.iqamah_isya || 10;
+    }
+
+    // =========================================================================
+    // SLIDER POSTER UTAMA
+    // =========================================================================
+    function setupSlider() {
+      const slides = appState.galeri && appState.galeri.length > 0 ? appState.galeri : defaultMasjidData.galeri;
+      const container = document.getElementById("slider-container");
+      const dots = document.getElementById("slider-dots");
+
+      container.innerHTML = slides.map((s, idx) => `
+        <img src="${escapeHTML(safeImageUrl(s.URL_Gambar))}" 
+          onerror="this.src='https://placehold.co/1200x700/04392b/e5b842?text=Masjid+Fathun+Qarib+UIN+Ar-Raniry'"
+          class="slide-fade absolute inset-0 w-full h-full object-cover ${idx === 0 ? 'opacity-100' : 'opacity-0'}" 
+          data-slide-idx="${idx}" />
+      `).join('');
+
+      dots.innerHTML = slides.map((_, idx) => `
+        <span class="h-1.5 rounded-full transition-all duration-300 ${idx === 0 ? 'w-8 bg-arraniry-gold' : 'w-2 bg-white/40'}" data-dot-idx="${idx}"></span>
+      `).join('');
+
+      currentSlideIndex = 0;
+      updateSlideCaption(slides[0]);
+
+      clearInterval(slideInterval);
+      if (slides.length > 1) {
+        slideInterval = setInterval(() => {
+          currentSlideIndex = (currentSlideIndex + 1) % slides.length;
+          document.querySelectorAll("[data-slide-idx]").forEach(img => {
+            img.style.opacity = Number(img.dataset.slideIdx) === currentSlideIndex ? "1" : "0";
+          });
+          document.querySelectorAll("[data-dot-idx]").forEach(dot => {
+            const active = Number(dot.dataset.dotIdx) === currentSlideIndex;
+            dot.className = `h-1.5 rounded-full transition-all duration-300 ${active ? 'w-8 bg-arraniry-gold' : 'w-2 bg-white/40'}`;
+          });
+          updateSlideCaption(slides[currentSlideIndex]);
+        }, 8000);
+      }
+    }
+
+    function updateSlideCaption(slide) {
+      if (!slide) return;
+      document.getElementById("slide-title").textContent = slide.Judul || "";
+      document.getElementById("slide-subtitle").textContent = slide.Subjudul || "";
+    }
+
+    // =========================================================================
+    // KONEKSI GOOGLE APPS SCRIPT (SPREADSHEET & GOOGLE DRIVE)
+    // =========================================================================
+    async function syncFromGoogleSheet(manual = false) {
+      const apiUrl = localStorage.getItem(STORAGE_KEY_API);
+      if (!apiUrl) {
+        if (manual) showToast("URL Web App belum diatur. Menggunakan mode penyimpanan lokal.", "error");
+        return;
+      }
+
+      document.getElementById("sync-text").textContent = "Sinkron...";
+      try {
+        const res = await fetch(`${apiUrl}?action=getAll`, { cache: "no-store" });
+        const json = await res.json();
+        if (json.status === "success" && json.data) {
+          saveCachedData(json.data);
+          document.getElementById("sync-text").textContent = "Terhubung";
+          if (manual) showToast("Data berhasil disinkronkan dari Google Spreadsheet!");
+        } else {
+          throw new Error(json.message || "Respons CMS tidak valid.");
+        }
+      } catch (err) {
+        document.getElementById("sync-text").textContent = "Cache Lokal";
+        if (manual) showToast(err.message || "Gagal terhubung ke API. Periksa URL Web App Anda.", "error");
+      }
+    }
+
+    async function postToGas(payload) {
+      const apiUrl = localStorage.getItem(STORAGE_KEY_API);
+      if (!apiUrl) {
+        // Fallback Offline / Local Demo Mode agar tetap berjalan mulus
+        handleLocalFallback(payload);
+        return true;
+      }
+
+      const token = sessionStorage.getItem(STORAGE_KEY_SESSION);
+      if (!token) {
+        exitAdminMode();
+        openLoginModal();
+        showToast("Sesi CMS berakhir. Silakan masuk kembali.", "error");
+        return false;
+      }
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          body: JSON.stringify({ ...payload, token })
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          if (json.data) saveCachedData(json.data);
+          showToast(json.message || "Berhasil disimpan ke Google!");
+          return true;
+        } else {
+          if (json.message === "Sesi admin berakhir. Silakan masuk kembali.") {
+            exitAdminMode();
+            openLoginModal();
+          }
+          showToast(json.message || "Terjadi kesalahan pada server", "error");
+          return false;
+        }
+      } catch (err) {
+        showToast("Gagal mengirim data ke Google Apps Script.", "error");
+        return false;
+      }
+    }
+
+    // Fallback jika Admin belum menghubungkan URL Spreadsheet (tetap tersimpan di Browser)
+    function handleLocalFallback(payload) {
+      const data = JSON.parse(JSON.stringify(appState));
+      if (payload.action === "addKeuangan") {
+        const nom = Number(payload.data.nominal);
+        data.keuangan.transaksi.unshift({
+          ID: "TRX-" + Date.now().toString().slice(-4),
+          Tanggal: payload.data.tanggal,
+          Jenis: payload.data.jenis,
+          Kategori: payload.data.kategori,
+          Uraian: payload.data.uraian,
+          Nominal: nom
+        });
+        if (payload.data.jenis === "Pemasukan") data.keuangan.totalMasuk += nom;
+        else data.keuangan.totalKeluar += nom;
+        data.keuangan.saldoAkhir = data.keuangan.totalMasuk - data.keuangan.totalKeluar;
+      } else if (payload.action === "addJumat") {
+        data.jumat.unshift({
+          ID: "JMT-" + Date.now().toString().slice(-4),
+          Tanggal: payload.data.tanggal,
+          Khatib: payload.data.khatib,
+          Imam: payload.data.imam,
+          Muadzin: payload.data.muadzin,
+          Tema_Khutbah: payload.data.tema
+        });
+      } else if (payload.action === "addKajian") {
+        data.kajian.push({
+          ID: "KJN-" + Date.now().toString().slice(-4),
+          Hari_Tanggal: payload.data.hari,
+          Waktu: payload.data.waktu,
+          Judul_Kajian: payload.data.judul,
+          Pemateri: payload.data.pemateri,
+          Tempat: payload.data.tempat
+        });
+      } else if (payload.action === "addRunningText") {
+        data.runningText.push({
+          ID: "TXT-" + Date.now().toString().slice(-4),
+          Teks: payload.data.teks,
+          Status: "Aktif"
+        });
+      } else if (payload.action === "uploadSlide") {
+        const imgSrc = payload.data.base64Data
+          ? `data:${payload.data.mimeType};base64,${payload.data.base64Data}`
+          : (payload.data.imageUrl || "https://placehold.co/1200x700/04392b/e5b842?text=Poster+Masjid");
+        data.galeri.unshift({
+          ID: "SLD-" + Date.now().toString().slice(-4),
+          Judul: payload.data.judul,
+          Subjudul: payload.data.subjudul,
+          URL_Gambar: imgSrc,
+          Status: "Aktif"
+        });
+      } else if (payload.action === "updateConfig") {
+        data.config = { ...data.config, ...payload.config };
+      } else if (payload.action === "deleteRow") {
+        if (payload.sheetName === "Keuangan") {
+          data.keuangan.transaksi = data.keuangan.transaksi.filter(x => x.ID !== payload.id);
+          let m = 0, k = 0;
+          data.keuangan.transaksi.forEach(x => x.Jenis === "Pemasukan" ? m += Number(x.Nominal) : k += Number(x.Nominal));
+          data.keuangan.totalMasuk = m;
+          data.keuangan.totalKeluar = k;
+          data.keuangan.saldoAkhir = m - k;
+        } else if (payload.sheetName === "Petugas_Jumat") {
+          data.jumat = data.jumat.filter(x => x.ID !== payload.id);
+        } else if (payload.sheetName === "Agenda_Kajian") {
+          data.kajian = data.kajian.filter(x => x.ID !== payload.id);
+        } else if (payload.sheetName === "Running_Text") {
+          data.runningText = data.runningText.filter(x => x.ID !== payload.id);
+        } else if (payload.sheetName === "Galeri_Slide") {
+          data.galeri = data.galeri.filter(x => x.ID !== payload.id);
+        }
+      }
+      saveCachedData(data);
+      showToast("Data tersimpan (Mode Lokal). Hubungkan API Google untuk simpan ke Spreadsheet.");
+    }
+
+    // =========================================================================
+    // HANDLER FORM ADMIN & LOGIN
+    // =========================================================================
+    function openLoginModal() {
+      const modal = document.getElementById("login-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("admin-pin-input").value = "";
+      setTimeout(() => document.getElementById("admin-pin-input").focus(), 100);
+    }
+
+    function closeLoginModal() {
+      const modal = document.getElementById("login-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("admin-pin-input").value.trim();
+      const apiUrl = localStorage.getItem(STORAGE_KEY_API);
+
+      if (apiUrl) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            body: JSON.stringify({ action: "verifyPin", pin })
+          });
+          const result = await response.json();
+          if (result.status !== "success" || !result.token) {
+            showToast(result.message || "Autentikasi CMS gagal.", "error");
+            return;
+          }
+          sessionStorage.setItem(STORAGE_KEY_SESSION, result.token);
+        } catch (error) {
+          console.error("Gagal menghubungi backend CMS:", error);
+          showToast("Tidak dapat menghubungi backend CMS. Periksa URL Web App.", "error");
+          return;
+        }
+      } else if (pin !== DEFAULT_PIN) {
+        showToast("PIN salah. Silakan coba lagi.", "error");
+        return;
+      }
+
+      closeLoginModal();
+      document.getElementById("tv-display-view").classList.add("hidden");
+      document.getElementById("admin-dashboard-view").classList.remove("hidden");
+      document.getElementById("admin-dashboard-view").classList.add("flex");
+      showToast("Selamat datang di Dashboard Admin Masjid Fathun Qarib");
+    }
+
+    function exitAdminMode() {
+      sessionStorage.removeItem(STORAGE_KEY_SESSION);
+      document.getElementById("admin-dashboard-view").classList.add("hidden");
+      document.getElementById("admin-dashboard-view").classList.remove("flex");
+      document.getElementById("tv-display-view").classList.remove("hidden");
+    }
+
+    async function openTVDisplay() {
+      const tvWindow = window.open("", "_blank", "popup=yes,width=1280,height=720");
+      if (!tvWindow) {
+        showToast("Pop-up diblokir. Izinkan pop-up untuk membuka Layar TV.", "error");
+        return;
+      }
+
+      try {
+        if (typeof window.getScreenDetails === "function") {
+          const screenDetails = await window.getScreenDetails();
+          const secondScreen = screenDetails.screens.find(screen => !screen.isPrimary);
+          if (secondScreen) {
+            tvWindow.moveTo(secondScreen.availLeft, secondScreen.availTop);
+            tvWindow.resizeTo(secondScreen.availWidth, secondScreen.availHeight);
+            showToast("Layar TV dibuka di monitor kedua.");
+          } else {
+            showToast("Monitor kedua tidak terdeteksi. Layar TV dibuka di monitor ini.");
+          }
+        } else {
+          showToast("Deteksi monitor otomatis tidak didukung browser ini. Layar TV dibuka di monitor ini.");
+        }
+      } catch (error) {
+        console.error("Gagal mendeteksi monitor untuk Layar TV:", error);
+        showToast("Izin deteksi monitor tidak tersedia. Layar TV dibuka di monitor ini.", "error");
+      }
+
+      tvWindow.location.replace(window.location.href);
+      tvWindow.focus();
+    }
+
+    function switchAdminTab(tabName) {
+      document.querySelectorAll(".admin-tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+
+      document.querySelectorAll(".admin-nav-btn").forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = "admin-nav-btn active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold whitespace-nowrap transition bg-arraniry-gold text-arraniry-950";
+        } else {
+          btn.className = "admin-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition text-emerald-100 hover:bg-white/10";
+        }
+      });
+    }
+
+    async function submitKeuangan(e) {
+      e.preventDefault();
+      const ok = await postToGas({
+        action: "addKeuangan",
+        data: {
+          tanggal: document.getElementById("inp-keu-tanggal").value,
+          jenis: document.getElementById("inp-keu-jenis").value,
+          kategori: document.getElementById("inp-keu-kategori").value,
+          uraian: document.getElementById("inp-keu-uraian").value,
+          nominal: document.getElementById("inp-keu-nominal").value
+        }
+      });
+      if (ok) e.target.reset();
+    }
+
+    async function submitJumat(e) {
+      e.preventDefault();
+      const ok = await postToGas({
+        action: "addJumat",
+        data: {
+          tanggal: document.getElementById("inp-jmt-tanggal").value,
+          khatib: document.getElementById("inp-jmt-khatib").value,
+          imam: document.getElementById("inp-jmt-imam").value,
+          muadzin: document.getElementById("inp-jmt-muadzin").value,
+          tema: document.getElementById("inp-jmt-tema").value
+        }
+      });
+      if (ok) e.target.reset();
+    }
+
+    async function submitKajian(e) {
+      e.preventDefault();
+      const selectedDate = formatDateIndonesia(document.getElementById("inp-kjn-hari").value);
+      const ok = await postToGas({
+        action: "addKajian",
+        data: {
+          hari: selectedDate,
+          waktu: document.getElementById("inp-kjn-waktu").value,
+          judul: document.getElementById("inp-kjn-judul").value,
+          pemateri: document.getElementById("inp-kjn-pemateri").value,
+          tempat: document.getElementById("inp-kjn-tempat").value
+        }
+      });
+      if (ok) {
+        e.target.reset();
+        initializeKajianDateInput();
+      }
+    }
+
+    async function submitRunningText(e) {
+      e.preventDefault();
+      const ok = await postToGas({
+        action: "addRunningText",
+        data: { teks: document.getElementById("inp-txt-teks").value }
+      });
+      if (ok) e.target.reset();
+    }
+
+    // Kompresi Gambar Otomatis sebelum dikirim ke Google Drive
+    function compressImageToBase64(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 1400;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+          };
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitSlideUpload(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-upload-slide");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fas fa-spinner fa-spin mr-1.5"></i> Mengunggah Poster...`;
+
+      const fileInput = document.getElementById("inp-sld-file");
+      let base64Data = "";
+      let mimeType = "";
+
+      if (fileInput.files && fileInput.files[0]) {
+        const compressed = await compressImageToBase64(fileInput.files[0]);
+        base64Data = compressed.base64;
+        mimeType = compressed.mimeType;
+      }
+
+      const ok = await postToGas({
+        action: "uploadSlide",
+        data: {
+          judul: document.getElementById("inp-sld-judul").value,
+          subjudul: document.getElementById("inp-sld-subjudul").value,
+          imageUrl: document.getElementById("inp-sld-url").value,
+          base64Data,
+          mimeType
+        }
+      });
+
+      btn.disabled = false;
+      btn.innerHTML = `<i class="fas fa-cloud-upload-alt mr-1.5"></i> Simpan & Upload ke Google Drive`;
+      if (ok) e.target.reset();
+    }
+
+    async function deleteItem(sheetName, id) {
+      await postToGas({ action: "deleteRow", sheetName, id });
+    }
+
+    function saveGasUrl() {
+      const url = document.getElementById("inp-gas-url").value.trim();
+      const previousUrl = localStorage.getItem(STORAGE_KEY_API) || "";
+      localStorage.setItem(STORAGE_KEY_API, url);
+      if (url !== previousUrl) {
+        sessionStorage.removeItem(STORAGE_KEY_SESSION);
+        if (url) {
+          exitAdminMode();
+          openLoginModal();
+          showToast("URL tersimpan. Masuk kembali dengan PIN yang disimpan di Apps Script.");
+        } else {
+          showToast("URL CMS dihapus. Mode lokal aktif.");
+        }
+      } else {
+        showToast("URL Web App disimpan. Menyinkronkan data...");
+      }
+      syncFromGoogleSheet(true);
+    }
+
+    async function submitConfigUpdate(e) {
+      e.preventDefault();
+      await postToGas({
+        action: "updateConfig",
+        config: {
+          nama_masjid: document.getElementById("cfg-nama").value,
+          sub_judul: document.getElementById("cfg-subjudul").value,
+          alamat: document.getElementById("cfg-alamat").value,
+          iqamah_subuh: document.getElementById("cfg-iq-subuh").value,
+          iqamah_dzuhur: document.getElementById("cfg-iq-dzuhur").value,
+          iqamah_ashar: document.getElementById("cfg-iq-ashar").value,
+          iqamah_maghrib: document.getElementById("cfg-iq-maghrib").value,
+          iqamah_isya: document.getElementById("cfg-iq-isya").value
+        }
+      });
+    }
+
+    function exportKeuanganCSV() {
+      const rows = [["ID", "Tanggal", "Jenis", "Kategori", "Uraian", "Nominal"]];
+      (appState.keuangan.transaksi || []).forEach(t => {
+        rows.push([t.ID, t.Tanggal, t.Jenis, t.Kategori, `"${t.Uraian}"`, t.Nominal]);
+      });
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map(e => e.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", "Laporan_Kas_Masjid_Fathun_Qarib.csv");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Inisialisasi Awal Saat Halaman Dimuat
+    window.onload = function () {
+      document.getElementById("inp-keu-tanggal").valueAsDate = new Date();
+      initializeKajianDateInput();
+      renderAllUI();
+      updateClockAndPrayers();
+      setInterval(updateClockAndPrayers, 1000);
+      syncFromGoogleSheet(false);
+      // Sinkronisasi antarperangkat; antar-tab pada browser yang sama memakai event storage.
+      setInterval(() => {
+        if (document.getElementById("admin-dashboard-view").classList.contains("hidden")) {
+          syncFromGoogleSheet(false);
+        }
+      }, 15000);
+    };
+  </script>
+</body>
+</html>
