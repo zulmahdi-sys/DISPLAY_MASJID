@@ -257,6 +257,26 @@
   <!-- TOAST NOTIFIKASI -->
   <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
 
+  <div id="tv-display-picker" class="hidden fixed inset-0 z-[110] items-center justify-center bg-slate-950/60 p-4"
+    role="dialog" aria-modal="true" aria-labelledby="tv-display-picker-title">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 text-slate-800 shadow-2xl">
+      <h2 id="tv-display-picker-title" class="text-xl font-extrabold text-slate-900">Pilih layar TV</h2>
+      <p id="tv-display-picker-status" class="mt-2 text-sm text-slate-600"></p>
+      <label for="tv-display-select" class="mt-5 block text-sm font-bold text-slate-700">Output layar</label>
+      <select id="tv-display-select" class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm">
+      </select>
+      <p class="mt-3 text-xs leading-relaxed text-slate-500">
+        Jika layar penuh otomatis diblokir browser, tekan tombol layar penuh pada jendela TV.
+      </p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" onclick="cancelTVDisplay()"
+          class="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700">Batal</button>
+        <button type="button" onclick="launchTVDisplay()"
+          class="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-600">Buka Layar TV</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
   <!-- 1. DISPLAY TV ANDROID (TAMPILAN UTAMA RAPI, SIMETRIS & MUDAH DIBACA)  -->
   <!-- ===================================================================== -->
@@ -397,12 +417,12 @@
           </div>
         </div>
 
-        <!-- KARTU 2: PETUGAS SHALAT JUMAT -->
+        <!-- KARTU 2: TATA LAKSANA SHALAT JUMAT -->
         <div class="panel-card rounded-2xl p-4 md:p-5 shrink-0">
           <div class="flex items-center justify-between mb-3">
             <h3
               class="text-xs md:text-sm font-extrabold uppercase tracking-wider text-arraniry-gold flex items-center gap-2">
-              <i class="fas fa-mosque"></i> Petugas Shalat Jumat
+              <i class="fas fa-mosque"></i> Tata Laksana Shalat Jumat
             </h3>
             <span id="disp-jumat-tanggal" class="text-xs font-semibold text-emerald-200">
               Jumat Pekan Ini
@@ -572,7 +592,7 @@
         </button>
         <button onclick="switchAdminTab('jumat')" data-tab="jumat"
           class="admin-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
-          <i class="fas fa-user-tie w-5"></i> Petugas Shalat Jumat
+          <i class="fas fa-user-tie w-5"></i> Tata Laksana Shalat Jumat
         </button>
         <button onclick="switchAdminTab('kajian')" data-tab="kajian"
           class="admin-nav-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition text-emerald-100 hover:bg-white/10">
@@ -752,10 +772,10 @@
         </div>
       </div>
 
-      <!-- TAB 3: PETUGAS JUMAT -->
+      <!-- TAB 3: TATA LAKSANA SHALAT JUMAT -->
       <div id="tab-jumat" class="admin-tab-content hidden space-y-6">
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl">
-          <h3 class="font-extrabold text-lg text-slate-900 mb-4">Input Jadwal Petugas Shalat Jumat</h3>
+          <h3 class="font-extrabold text-lg text-slate-900 mb-4">Input Tata Laksana Shalat Jumat</h3>
           <form onsubmit="submitJumat(event)" class="space-y-4">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Shalat Jumat</label>
@@ -786,13 +806,13 @@
             </div>
             <button type="submit"
               class="px-6 py-3 rounded-xl bg-arraniry-800 hover:bg-arraniry-900 text-white font-bold text-sm transition">
-              Update Petugas Jumat
+              Simpan Tata Laksana Jumat
             </button>
           </form>
         </div>
 
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-          <h3 class="font-extrabold text-base text-slate-900 mb-4">Daftar Jadwal Petugas Jumat</h3>
+          <h3 class="font-extrabold text-base text-slate-900 mb-4">Daftar Tata Laksana Shalat Jumat</h3>
           <div id="adm-jumat-list" class="space-y-2.5"></div>
         </div>
       </div>
@@ -998,6 +1018,7 @@
     const STORAGE_KEY_DATA = "masjid_fathun_qarib_data_v2";
     const STORAGE_KEY_API = "masjid_fathun_qarib_gas_url";
     const STORAGE_KEY_SESSION = "masjid_fathun_qarib_admin_session";
+    const STORAGE_KEY_TV_DISPLAY = "masjid_fathun_qarib_tv_display";
     const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbx_zP1sJZ59ceNbFKWxhQ4s10EQsMst-zjNWQi2_XHZN0TfCc3v7gEWFR1KSQvbZhyMuA/exec";
     const PREVIOUS_DEFAULT_API_URL = "https://script.google.com/a/macros/ar-raniry.ac.id/s/AKfycby_81LXuN33muV4zdZNqmPI8tAFsITBTrWUU9VO3x424x8Q2xDVZ2R-a1WAhv0l2R0lMw/exec";
     const DEFAULT_PIN = "1122";
@@ -1074,6 +1095,8 @@
     let slideInterval = null;
     let iqamahCountdownInterval = null;
     let lastTriggeredPrayerKey = "";
+    let pendingTVWindow = null;
+    let availableTVScreens = [];
     const DEFAULT_PRAYER_LOCATION = { latitude: 5.5768, longitude: 95.3674 };
     let prayerLocation = { ...DEFAULT_PRAYER_LOCATION };
 
@@ -1430,7 +1453,7 @@
         </div>
       `).join('');
 
-      // 2. Petugas Jumat
+      // 2. Tata Laksana Shalat Jumat
       const jmtList = appState.jumat || [];
       if (jmtList.length > 0) {
         const latest = jmtList[0];
@@ -1764,36 +1787,132 @@
       document.getElementById("tv-display-view").classList.remove("hidden");
     }
 
+    function showTVDisplayPicker(screens, status) {
+      availableTVScreens = screens;
+      const select = document.getElementById("tv-display-select");
+      const savedDisplayId = localStorage.getItem(STORAGE_KEY_TV_DISPLAY);
+      select.replaceChildren();
+
+      screens.forEach((screen, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = screen.displayName || (screen.isPrimary
+          ? "Display 1 (Utama)"
+          : `Display ${index + 1} (Ekstensi)`);
+        select.appendChild(option);
+      });
+
+      if (savedDisplayId && screens[Number(savedDisplayId)]) {
+        select.value = savedDisplayId;
+      } else {
+        const secondaryIndex = screens.findIndex(screen => !screen.isPrimary);
+        select.value = String(secondaryIndex >= 0 ? secondaryIndex : 0);
+      }
+
+      document.getElementById("tv-display-picker-status").textContent = status;
+      const picker = document.getElementById("tv-display-picker");
+      picker.classList.remove("hidden");
+      picker.classList.add("flex");
+      select.focus();
+    }
+
+    function getCurrentTVScreen() {
+      return {
+        availLeft: Number.isFinite(window.screen.availLeft) ? window.screen.availLeft : window.screenX,
+        availTop: Number.isFinite(window.screen.availTop) ? window.screen.availTop : window.screenY,
+        availWidth: Number.isFinite(window.screen.availWidth) ? window.screen.availWidth : window.innerWidth,
+        availHeight: Number.isFinite(window.screen.availHeight) ? window.screen.availHeight : window.innerHeight,
+        isPrimary: true,
+        displayName: "Layar saat ini (deteksi monitor terbatas)"
+      };
+    }
+
     async function openTVDisplay() {
-      const tvWindow = window.open("", "_blank", "popup=yes,width=1280,height=720");
-      if (!tvWindow) {
+      let screenDetailsPromise = null;
+      if (typeof window.getScreenDetails === "function") {
+        try {
+          screenDetailsPromise = window.getScreenDetails().then(
+            screenDetails => ({ screenDetails }),
+            error => ({ error })
+          );
+        } catch (error) {
+          screenDetailsPromise = Promise.resolve({ error });
+        }
+      }
+
+      if (pendingTVWindow && !pendingTVWindow.closed) pendingTVWindow.close();
+      pendingTVWindow = window.open("", "_blank", "popup=yes,width=1280,height=720");
+      if (!pendingTVWindow) {
         showToast("Pop-up diblokir. Izinkan pop-up untuk membuka Layar TV.", "error");
         return;
       }
 
+      if (!screenDetailsPromise) {
+        showTVDisplayPicker(
+          [getCurrentTVScreen()],
+          "Browser ini tidak mendukung deteksi monitor. Hanya layar saat ini yang tersedia. Gunakan Chrome atau Edge terbaru melalui HTTPS/localhost untuk memilih monitor."
+        );
+        return;
+      }
+
       try {
-        if (typeof window.getScreenDetails === "function") {
-          const screenDetails = await window.getScreenDetails();
-          const secondScreen = screenDetails.screens.find(screen => !screen.isPrimary);
-          if (secondScreen) {
-            tvWindow.moveTo(secondScreen.availLeft, secondScreen.availTop);
-            tvWindow.resizeTo(secondScreen.availWidth, secondScreen.availHeight);
-            showToast("Layar TV dibuka di monitor kedua.");
-          } else {
-            showToast("Monitor kedua tidak terdeteksi. Layar TV dibuka di monitor ini.");
-          }
-        } else {
-          showToast("Deteksi monitor otomatis tidak didukung browser ini. Layar TV dibuka di monitor ini.");
-        }
+        const result = await screenDetailsPromise;
+        if (result.error) throw result.error;
+        const screenDetails = result.screenDetails;
+        const screens = [...screenDetails.screens].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
+        showTVDisplayPicker(
+          screens,
+          screens.length > 1
+            ? "Monitor terdeteksi. Pilih layar tujuan untuk jendela TV."
+            : "Hanya satu monitor terdeteksi oleh browser."
+        );
       } catch (error) {
         console.error("Gagal mendeteksi monitor untuk Layar TV:", error);
-        showToast("Izin deteksi monitor tidak tersedia. Layar TV dibuka di monitor ini.", "error");
+        showTVDisplayPicker(
+          [getCurrentTVScreen()],
+          "Izin deteksi monitor ditolak atau tidak tersedia. Izinkan 'Window Management' pada pengaturan situs, lalu muat ulang halaman. Untuk saat ini hanya layar aktif yang dapat dipilih."
+        );
+      }
+    }
+
+    function cancelTVDisplay() {
+      if (pendingTVWindow && !pendingTVWindow.closed) pendingTVWindow.close();
+      pendingTVWindow = null;
+      const picker = document.getElementById("tv-display-picker");
+      picker.classList.add("hidden");
+      picker.classList.remove("flex");
+    }
+
+    function launchTVDisplay() {
+      if (!pendingTVWindow || pendingTVWindow.closed) {
+        cancelTVDisplay();
+        showToast("Jendela Layar TV sudah ditutup. Silakan buka kembali.", "error");
+        return;
+      }
+
+      const screenIndex = Number(document.getElementById("tv-display-select").value);
+      const targetScreen = availableTVScreens[screenIndex];
+      localStorage.setItem(STORAGE_KEY_TV_DISPLAY, String(screenIndex));
+
+      try {
+        pendingTVWindow.moveTo(targetScreen.availLeft, targetScreen.availTop);
+        pendingTVWindow.resizeTo(targetScreen.availWidth, targetScreen.availHeight);
+      } catch (error) {
+        console.error("Gagal memindahkan jendela TV ke monitor pilihan:", error);
+        showToast("Browser tidak mengizinkan pemindahan jendela. Periksa izin Window Management.", "error");
       }
 
       const tvUrl = new URL(window.location.href);
       tvUrl.searchParams.set("tvFullscreen", "1");
-      tvWindow.location.replace(tvUrl.href);
-      tvWindow.focus();
+      pendingTVWindow.location.replace(tvUrl.href);
+      pendingTVWindow.focus();
+      const targetName = targetScreen.displayName || `Display ${screenIndex + 1}`;
+      pendingTVWindow = null;
+
+      const picker = document.getElementById("tv-display-picker");
+      picker.classList.add("hidden");
+      picker.classList.remove("flex");
+      showToast(`Jendela Layar TV diarahkan ke ${targetName}.`);
     }
 
     function switchAdminTab(tabName) {
