@@ -893,7 +893,7 @@
       <div id="tab-galeri" class="admin-tab-content hidden space-y-6">
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl">
           <h3 class="font-extrabold text-lg text-slate-900 mb-1">Upload Poster / Slide ke Google Drive</h3>
-          <p class="text-xs text-slate-500 mb-4">Gambar otomatis dipotong dan dikompresi menjadi poster 1080 × 1350 px (rasio 4:5).</p>
+              <p class="text-xs text-slate-500 mb-4">Gambar diperkecil utuh menjadi poster 1080 × 1350 px (rasio 4:5) tanpa pemotongan.</p>
 
           <form onsubmit="submitSlideUpload(event)" class="space-y-4">
             <div>
@@ -1518,7 +1518,7 @@
       const galeri = appState.galeri || [];
       document.getElementById("adm-galeri-list").innerHTML = galeri.map(g => `
         <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 flex flex-col">
-          <img src="${escapeHTML(safeImageUrl(g.URL_Gambar))}" onerror="this.src='https://placehold.co/1080x1350/04392b/e5b842?text=Masjid+Fathun+Qarib'" class="w-full aspect-[4/5] object-cover" />
+          <img src="${escapeHTML(safeImageUrl(g.URL_Gambar))}" onerror="this.src='https://placehold.co/1080x1350/04392b/e5b842?text=Masjid+Fathun+Qarib'" class="w-full aspect-[4/5] object-contain bg-arraniry-950" />
           <div class="p-4 flex-1 flex flex-col justify-between">
             <div>
               <h4 class="font-bold text-sm text-slate-900">${escapeHTML(g.Judul)}</h4>
@@ -1554,7 +1554,7 @@
       container.innerHTML = slides.map((s, idx) => `
         <img src="${escapeHTML(safeImageUrl(s.URL_Gambar))}" 
           onerror="this.src='https://placehold.co/1080x1350/04392b/e5b842?text=Masjid+Fathun+Qarib+UIN+Ar-Raniry'"
-          class="slide-fade absolute inset-0 w-full h-full object-cover ${idx === 0 ? 'opacity-100' : 'opacity-0'}" 
+          class="slide-fade absolute inset-0 w-full h-full object-contain bg-arraniry-950 ${idx === 0 ? 'opacity-100' : 'opacity-0'}" 
           data-slide-idx="${idx}" />
       `).join('');
 
@@ -1999,21 +1999,19 @@
             canvas.width = posterWidth;
             canvas.height = posterHeight;
             const ctx = canvas.getContext("2d");
-            const scale = Math.max(posterWidth / img.width, posterHeight / img.height);
-            const sourceWidth = posterWidth / scale;
-            const sourceHeight = posterHeight / scale;
-            const sourceX = (img.width - sourceWidth) / 2;
-            const sourceY = (img.height - sourceHeight) / 2;
+            ctx.fillStyle = "#022a20";
+            ctx.fillRect(0, 0, posterWidth, posterHeight);
+            const scale = Math.min(posterWidth / img.width, posterHeight / img.height);
+            const drawWidth = img.width * scale;
+            const drawHeight = img.height * scale;
+            const drawX = (posterWidth - drawWidth) / 2;
+            const drawY = (posterHeight - drawHeight) / 2;
             ctx.drawImage(
               img,
-              sourceX,
-              sourceY,
-              sourceWidth,
-              sourceHeight,
-              0,
-              0,
-              posterWidth,
-              posterHeight
+              drawX,
+              drawY,
+              drawWidth,
+              drawHeight
             );
             const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
             resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
