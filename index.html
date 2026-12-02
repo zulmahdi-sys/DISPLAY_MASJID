@@ -893,7 +893,7 @@
       <div id="tab-galeri" class="admin-tab-content hidden space-y-6">
         <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl">
           <h3 class="font-extrabold text-lg text-slate-900 mb-1">Upload Poster / Slide ke Google Drive</h3>
-          <p class="text-xs text-slate-500 mb-4">Gambar otomatis dikompresi agar tampil cepat di layar TV Android.</p>
+          <p class="text-xs text-slate-500 mb-4">Gambar otomatis dipotong dan dikompresi menjadi poster 1080 × 1350 px (rasio 4:5).</p>
 
           <form onsubmit="submitSlideUpload(event)" class="space-y-4">
             <div>
@@ -1518,7 +1518,7 @@
       const galeri = appState.galeri || [];
       document.getElementById("adm-galeri-list").innerHTML = galeri.map(g => `
         <div class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 flex flex-col">
-          <img src="${escapeHTML(safeImageUrl(g.URL_Gambar))}" onerror="this.src='https://placehold.co/800x450/04392b/e5b842?text=Masjid+Fathun+Qarib'" class="w-full h-40 object-cover" />
+          <img src="${escapeHTML(safeImageUrl(g.URL_Gambar))}" onerror="this.src='https://placehold.co/1080x1350/04392b/e5b842?text=Masjid+Fathun+Qarib'" class="w-full aspect-[4/5] object-cover" />
           <div class="p-4 flex-1 flex flex-col justify-between">
             <div>
               <h4 class="font-bold text-sm text-slate-900">${escapeHTML(g.Judul)}</h4>
@@ -1553,7 +1553,7 @@
 
       container.innerHTML = slides.map((s, idx) => `
         <img src="${escapeHTML(safeImageUrl(s.URL_Gambar))}" 
-          onerror="this.src='https://placehold.co/1200x700/04392b/e5b842?text=Masjid+Fathun+Qarib+UIN+Ar-Raniry'"
+          onerror="this.src='https://placehold.co/1080x1350/04392b/e5b842?text=Masjid+Fathun+Qarib+UIN+Ar-Raniry'"
           class="slide-fade absolute inset-0 w-full h-full object-cover ${idx === 0 ? 'opacity-100' : 'opacity-0'}" 
           data-slide-idx="${idx}" />
       `).join('');
@@ -1697,7 +1697,7 @@
       } else if (payload.action === "uploadSlide") {
         const imgSrc = payload.data.base64Data
           ? `data:${payload.data.mimeType};base64,${payload.data.base64Data}`
-          : (payload.data.imageUrl || "https://placehold.co/1200x700/04392b/e5b842?text=Poster+Masjid");
+          : (payload.data.imageUrl || "https://placehold.co/1080x1350/04392b/e5b842?text=Poster+Masjid");
         data.galeri.unshift({
           ID: "SLD-" + Date.now().toString().slice(-4),
           Judul: payload.data.judul,
@@ -1994,12 +1994,27 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement("canvas");
-            const maxW = 1400;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
+            const posterWidth = 1080;
+            const posterHeight = 1350;
+            canvas.width = posterWidth;
+            canvas.height = posterHeight;
             const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const scale = Math.max(posterWidth / img.width, posterHeight / img.height);
+            const sourceWidth = posterWidth / scale;
+            const sourceHeight = posterHeight / scale;
+            const sourceX = (img.width - sourceWidth) / 2;
+            const sourceY = (img.height - sourceHeight) / 2;
+            ctx.drawImage(
+              img,
+              sourceX,
+              sourceY,
+              sourceWidth,
+              sourceHeight,
+              0,
+              0,
+              posterWidth,
+              posterHeight
+            );
             const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
             resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
           };
