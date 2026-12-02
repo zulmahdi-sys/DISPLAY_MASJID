@@ -247,6 +247,25 @@
         background: white !important;
         color: black !important;
       }
+
+      body.printing-kajian * {
+        visibility: hidden !important;
+      }
+
+      body.printing-kajian #printable-kajian-report,
+      body.printing-kajian #printable-kajian-report * {
+        visibility: visible !important;
+      }
+
+      body.printing-kajian #printable-kajian-report {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+      }
     }
   </style>
 </head>
@@ -363,22 +382,6 @@
       <section
         class="lg:col-span-7 panel-card rounded-2xl overflow-hidden relative flex flex-col justify-end min-h-[280px] sm:min-h-[360px] lg:h-full">
         <div id="slider-container" class="absolute inset-0 w-full h-full bg-arraniry-950"></div>
-        <div
-          class="absolute inset-0 bg-gradient-to-t from-arraniry-950 via-arraniry-950/35 to-transparent pointer-events-none">
-        </div>
-
-        <div class="relative z-10 p-6 md:p-8 flex flex-col justify-end">
-          <div class="max-w-2xl">
-            <h2 id="slide-title"
-              class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-tight drop-shadow">
-              Selamat Datang di Masjid Fathun Qarib
-            </h2>
-            <p id="slide-subtitle" class="text-sm md:text-base text-emerald-100/90 mt-2 line-clamp-2 leading-relaxed">
-              Pusat Ibadah & Pengembangan Karakter Islami Civitas Akademika UIN Ar-Raniry Banda Aceh
-            </p>
-          </div>
-          <div id="slider-dots" class="flex items-center gap-2 mt-4"></div>
-        </div>
       </section>
 
       <!-- KOLOM KANAN (5/12): KAS MASJID, PETUGAS JUMAT & AGENDA KAJIAN -->
@@ -861,8 +864,22 @@
           </div>
 
           <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-            <h4 class="font-bold text-sm text-slate-800 mb-3">Daftar Kajian Aktif</h4>
+            <h4 class="font-bold text-sm text-slate-800 mb-3">Daftar Kajian Mendatang</h4>
             <div id="adm-kajian-list" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div>
+                <h4 class="font-bold text-sm text-slate-800">Arsip Kajian</h4>
+                <p class="text-xs text-slate-500 mt-1">Jadwal otomatis masuk arsip setelah tanggalnya terlewati.</p>
+              </div>
+              <button type="button" onclick="printKajianArchive()"
+                class="shrink-0 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-2">
+                <i class="fas fa-print"></i> Cetak Laporan
+              </button>
+            </div>
+            <div id="adm-kajian-arsip" class="space-y-2"></div>
           </div>
         </div>
 
@@ -887,6 +904,27 @@
             <div id="adm-text-list" class="space-y-2"></div>
           </div>
         </div>
+      </div>
+
+      <div id="printable-kajian-report" class="hidden bg-white text-slate-900">
+        <div class="p-6 border-b border-slate-200">
+          <h2 class="text-xl font-extrabold">Laporan Arsip Agenda Kajian</h2>
+          <p class="text-sm text-slate-600">Masjid Fathun Qarib • UIN Ar-Raniry Banda Aceh</p>
+          <p id="adm-kajian-report-date" class="text-xs text-slate-500 mt-1"></p>
+        </div>
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
+              <th class="py-3 px-4 font-bold">Tanggal</th>
+              <th class="py-3 px-4 font-bold">Waktu</th>
+              <th class="py-3 px-4 font-bold">Kajian / Kitab</th>
+              <th class="py-3 px-4 font-bold">Pemateri</th>
+              <th class="py-3 px-4 font-bold">Tempat</th>
+            </tr>
+          </thead>
+          <tbody id="adm-kajian-report-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+        <p id="adm-kajian-report-empty" class="hidden p-6 text-sm text-slate-500">Belum ada agenda kajian yang masuk arsip.</p>
       </div>
 
       <!-- TAB 5: GALERI & UPLOAD POSTER KE GOOGLE DRIVE -->
@@ -1135,6 +1173,42 @@
         month: "long",
         year: "numeric"
       }).format(date);
+    }
+
+    function getTodayKajianDateKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function parseKajianDate(value) {
+      const text = String(value || "").trim();
+      let year;
+      let month;
+      let day;
+      const isoMatch = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(text);
+      if (isoMatch) {
+        year = Number(isoMatch[1]);
+        month = Number(isoMatch[2]) - 1;
+        day = Number(isoMatch[3]);
+      } else {
+        const localizedMatch = /(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/i.exec(text);
+        if (!localizedMatch) return "";
+        const months = {
+          januari: 0, january: 0, februari: 1, february: 1, maret: 2, march: 2,
+          april: 3, mei: 4, may: 4, juni: 5, june: 5, juli: 6, july: 6,
+          agustus: 7, august: 7, september: 8, oktober: 9, october: 9,
+          november: 10, desember: 11, december: 11
+        };
+        const monthName = localizedMatch[2].toLowerCase();
+        if (!Object.prototype.hasOwnProperty.call(months, monthName)) return "";
+        day = Number(localizedMatch[1]);
+        month = months[monthName];
+        year = Number(localizedMatch[3]);
+      }
+
+      const date = new Date(year, month, day, 12);
+      if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) return "";
+      return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
     }
 
     function updateKajianDateLabel() {
@@ -1408,6 +1482,84 @@
     // =========================================================================
     // RENDER SELURUH DATA KE DISPLAY TV & DASHBOARD ADMIN
     // =========================================================================
+    function renderKajianUI() {
+      const todayDateKey = getTodayKajianDateKey();
+      const kajianList = (appState.kajian || []).map((kajian, index) => ({
+        kajian,
+        index,
+        dateKey: parseKajianDate(kajian.Hari_Tanggal)
+      }));
+      const archivedKajian = kajianList
+        .filter(item => item.dateKey && item.dateKey < todayDateKey)
+        .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+      const upcomingKajian = kajianList
+        .filter(item => !item.dateKey || item.dateKey >= todayDateKey)
+        .sort((a, b) => {
+          if (!a.dateKey) return b.dateKey ? 1 : a.index - b.index;
+          if (!b.dateKey) return -1;
+          return a.dateKey.localeCompare(b.dateKey);
+        });
+      const latestKajian = upcomingKajian.find(item => item.dateKey) || upcomingKajian[upcomingKajian.length - 1];
+      document.getElementById("disp-kajian-list").innerHTML = latestKajian ? `
+        <div class="panel-subcard rounded-xl p-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white truncate">${escapeHTML(latestKajian.kajian.Judul_Kajian)}</div>
+            <div class="text-xs text-emerald-200/85 truncate mt-0.5">${escapeHTML(latestKajian.kajian.Pemateri)}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-xs font-bold text-arraniry-gold block">${escapeHTML(latestKajian.kajian.Hari_Tanggal)}</span>
+            <span class="text-xs text-emerald-200">${escapeHTML(latestKajian.kajian.Waktu)}</span>
+          </div>
+        </div>
+      ` : '<p class="text-xs text-emerald-100/70">Belum ada jadwal kajian mendatang.</p>';
+
+      document.getElementById("adm-kajian-list").innerHTML = upcomingKajian.length
+        ? upcomingKajian.map(({ kajian: k }) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <div class="font-bold text-sm text-slate-800">${escapeHTML(k.Judul_Kajian)}</div>
+              <div class="text-xs text-slate-500">${escapeHTML(k.Hari_Tanggal)} (${escapeHTML(k.Waktu)}) • ${escapeHTML(k.Pemateri)}</div>
+            </div>
+            <button onclick="deleteItem('Agenda_Kajian', ${inlineString(k.ID)})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Hapus</button>
+          </div>
+        `).join('')
+        : '<p class="text-sm text-slate-500">Belum ada jadwal kajian mendatang.</p>';
+
+      document.getElementById("adm-kajian-arsip").innerHTML = archivedKajian.length
+        ? archivedKajian.map(({ kajian: k }) => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <div class="font-bold text-sm text-slate-800">${escapeHTML(k.Judul_Kajian)}</div>
+              <div class="text-xs text-slate-500">${escapeHTML(k.Hari_Tanggal)} (${escapeHTML(k.Waktu)}) • ${escapeHTML(k.Pemateri)} • ${escapeHTML(k.Tempat)}</div>
+            </div>
+            <button onclick="deleteItem('Agenda_Kajian', ${inlineString(k.ID)})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Hapus</button>
+          </div>
+        `).join('')
+        : '<p class="text-sm text-slate-500">Belum ada agenda kajian yang masuk arsip.</p>';
+
+      document.getElementById("adm-kajian-report-tbody").innerHTML = archivedKajian.map(({ kajian: k }) => `
+        <tr>
+          <td class="py-3 px-4">${escapeHTML(k.Hari_Tanggal)}</td>
+          <td class="py-3 px-4">${escapeHTML(k.Waktu)}</td>
+          <td class="py-3 px-4">${escapeHTML(k.Judul_Kajian)}</td>
+          <td class="py-3 px-4">${escapeHTML(k.Pemateri)}</td>
+          <td class="py-3 px-4">${escapeHTML(k.Tempat)}</td>
+        </tr>
+      `).join('');
+      document.getElementById("adm-kajian-report-empty").classList.toggle("hidden", archivedKajian.length > 0);
+      document.getElementById("adm-kajian-report-date").textContent =
+        `Dicetak pada ${formatDateIndonesia(todayDateKey)}`;
+    }
+
+    function scheduleKajianRollover() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      setTimeout(() => {
+        renderKajianUI();
+        scheduleKajianRollover();
+      }, nextMidnight.getTime() - now.getTime() + 1000);
+    }
+
     function renderAllUI() {
       const cfg = appState.config || {};
       document.getElementById("disp-nama-masjid").textContent = cfg.nama_masjid || "MASJID FATHUN QARIB";
@@ -1477,29 +1629,7 @@
       `).join('');
 
       // 3. Agenda Kajian
-      const kajianList = appState.kajian || [];
-      document.getElementById("disp-kajian-list").innerHTML = kajianList.map(k => `
-        <div class="panel-subcard rounded-xl p-3 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="text-sm font-bold text-white truncate">${escapeHTML(k.Judul_Kajian)}</div>
-            <div class="text-xs text-emerald-200/85 truncate mt-0.5">${escapeHTML(k.Pemateri)}</div>
-          </div>
-          <div class="text-right shrink-0">
-            <span class="text-xs font-bold text-arraniry-gold block">${escapeHTML(k.Hari_Tanggal)}</span>
-            <span class="text-xs text-emerald-200">${escapeHTML(k.Waktu)}</span>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById("adm-kajian-list").innerHTML = kajianList.map(k => `
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <div>
-            <div class="font-bold text-sm text-slate-800">${escapeHTML(k.Judul_Kajian)}</div>
-            <div class="text-xs text-slate-500">${escapeHTML(k.Hari_Tanggal)} (${escapeHTML(k.Waktu)}) • ${escapeHTML(k.Pemateri)}</div>
-          </div>
-          <button onclick="deleteItem('Agenda_Kajian', ${inlineString(k.ID)})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Hapus</button>
-        </div>
-      `).join('');
+      renderKajianUI();
 
       // 4. Running Text
       const texts = appState.runningText || [];
@@ -1549,7 +1679,6 @@
     function setupSlider() {
       const slides = appState.galeri && appState.galeri.length > 0 ? appState.galeri : defaultMasjidData.galeri;
       const container = document.getElementById("slider-container");
-      const dots = document.getElementById("slider-dots");
 
       container.innerHTML = slides.map((s, idx) => `
         <img src="${escapeHTML(safeImageUrl(s.URL_Gambar))}" 
@@ -1558,12 +1687,7 @@
           data-slide-idx="${idx}" />
       `).join('');
 
-      dots.innerHTML = slides.map((_, idx) => `
-        <span class="h-1.5 rounded-full transition-all duration-300 ${idx === 0 ? 'w-8 bg-arraniry-gold' : 'w-2 bg-white/40'}" data-dot-idx="${idx}"></span>
-      `).join('');
-
       currentSlideIndex = 0;
-      updateSlideCaption(slides[0]);
 
       clearInterval(slideInterval);
       if (slides.length > 1) {
@@ -1572,19 +1696,8 @@
           document.querySelectorAll("[data-slide-idx]").forEach(img => {
             img.style.opacity = Number(img.dataset.slideIdx) === currentSlideIndex ? "1" : "0";
           });
-          document.querySelectorAll("[data-dot-idx]").forEach(dot => {
-            const active = Number(dot.dataset.dotIdx) === currentSlideIndex;
-            dot.className = `h-1.5 rounded-full transition-all duration-300 ${active ? 'w-8 bg-arraniry-gold' : 'w-2 bg-white/40'}`;
-          });
-          updateSlideCaption(slides[currentSlideIndex]);
         }, 8000);
       }
-    }
-
-    function updateSlideCaption(slide) {
-      if (!slide) return;
-      document.getElementById("slide-title").textContent = slide.Judul || "";
-      document.getElementById("slide-subtitle").textContent = slide.Subjudul || "";
     }
 
     // =========================================================================
@@ -1977,6 +2090,13 @@
       }
     }
 
+    function printKajianArchive() {
+      document.body.classList.add("printing-kajian");
+      const cleanup = () => document.body.classList.remove("printing-kajian");
+      window.addEventListener("afterprint", cleanup, { once: true });
+      window.print();
+    }
+
     async function submitRunningText(e) {
       e.preventDefault();
       const ok = await postToGas({
@@ -2135,6 +2255,7 @@
       document.getElementById("inp-keu-tanggal").valueAsDate = new Date();
       initializeKajianDateInput();
       renderAllUI();
+      scheduleKajianRollover();
       updateClockAndPrayers();
       detectPrayerLocation();
       if (new URLSearchParams(window.location.search).get("tvFullscreen") === "1") {
