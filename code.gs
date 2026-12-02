@@ -43,6 +43,11 @@ function setupDatabase() {
     sConfig.appendRow(["iqamah_maghrib", "7", "Jeda Iqamah Maghrib (Menit)"]);
     sConfig.appendRow(["iqamah_isya", "10", "Jeda Iqamah Isya (Menit)"]);
     sConfig.appendRow(["koreksi_hijriah", "0", "Koreksi Tanggal Hijriah (-1, 0, +1)"]);
+    sConfig.appendRow(["infaq_bank", "", "Nama bank rekening infak"]);
+    sConfig.appendRow(["infaq_rekening", "", "Nomor rekening infak"]);
+    sConfig.appendRow(["infaq_atas_nama", "", "Nama pemilik rekening infak"]);
+    sConfig.appendRow(["infaq_pesan", "", "Pesan infak dan sedekah"]);
+    sConfig.appendRow(["infaq_qr_url", "", "URL QR infak dan sedekah"]);
   }
 
   // 2. Setup Sheet Keuangan
@@ -200,6 +205,9 @@ function doPost(e) {
       case "uploadSlide":
         return handleUploadSlide(payload.data);
 
+      case "uploadDonationQr":
+        return handleUploadDonationQr(payload.data);
+
       case "deleteRow":
         return deleteRowById(payload.sheetName, payload.id);
 
@@ -328,17 +336,42 @@ function updateConfiguration(newConfig) {
   const ss = getDatabaseSpreadsheet();
   const sheet = ss.getSheetByName(SHEETS.CONFIG);
   if (!sheet) throw new Error("Sheet pengaturan belum tersedia. Jalankan setupDatabase().");
-  const data = sheet.getDataRange().getValues();
-  const allowedKeys = ["nama_masjid", "sub_judul", "alamat", "iqamah_subuh", "iqamah_dzuhur", "iqamah_ashar", "iqamah_maghrib", "iqamah_isya"];
   const config = newConfig || {};
-  
+  const allowedKeys = {
+    nama_masjid: { description: "Nama Utama Masjid", maxLength: 300 },
+    sub_judul: { description: "Sub Judul / Institusi", maxLength: 300 },
+    alamat: { description: "Alamat Lengkap", maxLength: 300 },
+    iqamah_subuh: { description: "Jeda Iqamah Subuh (Menit)", maxLength: 300 },
+    iqamah_dzuhur: { description: "Jeda Iqamah Dzuhur (Menit)", maxLength: 300 },
+    iqamah_ashar: { description: "Jeda Iqamah Ashar (Menit)", maxLength: 300 },
+    iqamah_maghrib: { description: "Jeda Iqamah Maghrib (Menit)", maxLength: 300 },
+    iqamah_isya: { description: "Jeda Iqamah Isya (Menit)", maxLength: 300 },
+    infaq_bank: { description: "Nama bank rekening infak", maxLength: 100, optional: true },
+    infaq_rekening: { description: "Nomor rekening infak", maxLength: 100, optional: true },
+    infaq_atas_nama: { description: "Nama pemilik rekening infak", maxLength: 100, optional: true },
+    infaq_pesan: { description: "Pesan infak dan sedekah", maxLength: 200, optional: true }
+  };
+
+  Object.keys(allowedKeys).forEach(key => {
+    if (!Object.prototype.hasOwnProperty.call(config, key)) return;
+    const setting = allowedKeys[key];
+    const value = setting.optional
+      ? validateOptionalText(config[key], key, setting.maxLength)
+      : validateText(config[key], key, setting.maxLength);
+    setConfigurationValue(sheet, key, safeSheetText(value), setting.description);
+  });
+  return createJsonResponse({ status: "success", message: "Pengaturan diperbarui", data: getAllMasjidData() });
+}
+
+function setConfigurationValue(sheet, key, value, description) {
+  const data = sheet.getDataRange().getValues();
   for (let i = 1; i < data.length; i++) {
-    const key = data[i][0];
-    if (allowedKeys.indexOf(key) !== -1 && Object.prototype.hasOwnProperty.call(config, key)) {
-      sheet.getRange(i + 1, 2).setValue(safeSheetText(validateText(config[key], key, 300)));
+    if (data[i][0] === key) {
+      sheet.getRange(i + 1, 2).setValue(value);
+      return;
     }
   }
-  return createJsonResponse({ status: "success", message: "Pengaturan diperbarui", data: getAllMasjidData() });
+  sheet.appendRow([key, value, description]);
 }
 
 /**
@@ -375,6 +408,32 @@ function handleUploadSlide(slideData) {
   ]);
 }
 
+function handleUploadDonationQr(qrData) {
+  const data = qrData || {};
+  const mimeType = validateChoice(data.mimeType, ["image/jpeg", "image/png", "image/webp"], "Format QR");
+  const base64Data = String(data.base64Data || "");
+  if (!base64Data || base64Data.length > 1400000) {
+    throw new Error("Ukuran file QR harus maksimal 1 MB.");
+  }
+
+  const decoded = Utilities.base64Decode(base64Data);
+  if (decoded.length > 1000000) throw new Error("Ukuran file QR harus maksimal 1 MB.");
+  const sheet = getDatabaseSpreadsheet().getSheetByName(SHEETS.CONFIG);
+  if (!sheet) throw new Error("Sheet pengaturan belum tersedia. Jalankan setupDatabase().");
+  const folder = getOrCreateMediaFolder();
+  const blob = Utilities.newBlob(decoded, mimeType, "QR_Infaq_Sedekah." + mimeType.split("/")[1]);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  const imageUrl = "https://lh3.googleusercontent.com/d/" + file.getId() + "=w600";
+  setConfigurationValue(sheet, "infaq_qr_url", imageUrl, "URL QR infak dan sedekah");
+  return createJsonResponse({
+    status: "success",
+    message: "QR infak dan sedekah berhasil disimpan.",
+    data: getAllMasjidData()
+  });
+}
+
 function deleteRowById(sheetName, id) {
   const allowedSheets = [SHEETS.KEUANGAN, SHEETS.JUMAT, SHEETS.KAJIAN, SHEETS.GALERI, SHEETS.RUNNING_TEXT];
   if (allowedSheets.indexOf(sheetName) === -1) {
@@ -405,6 +464,12 @@ function createJsonResponse(obj) {
 function validateText(value, label, maxLength) {
   const text = String(value === undefined || value === null ? "" : value).trim();
   if (!text) throw new Error(label + " wajib diisi.");
+  if (text.length > maxLength) throw new Error(label + " melebihi batas karakter.");
+  return text;
+}
+
+function validateOptionalText(value, label, maxLength) {
+  const text = String(value === undefined || value === null ? "" : value).trim();
   if (text.length > maxLength) throw new Error(label + " melebihi batas karakter.");
   return text;
 }

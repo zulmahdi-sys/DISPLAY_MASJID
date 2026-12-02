@@ -13,6 +13,8 @@ CMS ini memakai Google Apps Script sebagai backend, Google Sheets untuk data, da
 
 `setupDatabase()` membuat sheet yang belum ada pada spreadsheet tersebut. Data contoh hanya ditambahkan pada sheet yang masih kosong; jangan jalankan ulang jika sheet kosong memang disengaja. Poster yang diunggah disimpan di folder Drive yang dikonfigurasi dan folder tersebut dibuat dapat dilihat melalui tautan.
 
+Setelah memperbarui `code.gs`, deploy versi baru Web App agar fitur terbaru aktif. Admin dapat mengatur informasi rekening infak dan sedekah pada **Pengaturan & API**. QR yang diunggah disimpan di folder Drive media dan ditampilkan pada layar TV.
+
 ## Menghubungkan halaman
 
 URL Web App yang diberikan sudah menjadi URL bawaan halaman dan akan digunakan otomatis pada browser baru. Jika perlu mengganti endpoint, masuk ke panel admin lalu pilih **Pengaturan & API** dan simpan URL baru. Kolom tersebut juga bisa dikosongkan untuk kembali ke mode lokal.
